@@ -6,9 +6,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitScheduler;
 
-/**
- * Wrapper for traditional Bukkit scheduler (Paper, Spigot, etc.)
- */
+
 public class BukkitSchedulerWrapper implements TaskScheduler {
 
     private final Plugin plugin;
@@ -51,25 +49,25 @@ public class BukkitSchedulerWrapper implements TaskScheduler {
 
     @Override
     public void runSyncForEntity(Entity entity, Runnable task) {
-        // For Bukkit platforms, run on main thread
+        
         runSync(task);
     }
 
     @Override
     public void runSyncLaterForEntity(Entity entity, Runnable task, long delayTicks) {
-        // For Bukkit platforms, run on main thread
+        
         runSyncLater(task, delayTicks);
     }
 
     @Override
     public void runSyncAtLocation(Location location, Runnable task) {
-        // For Bukkit platforms, run on main thread
+        
         runSync(task);
     }
 
     @Override
     public void runSyncLaterAtLocation(Location location, Runnable task, long delayTicks) {
-        // For Bukkit platforms, run on main thread
+        
         runSyncLater(task, delayTicks);
     }
 

@@ -1,0 +1,558 @@
+# Villager Trade Manager Configuration
+# This file contains fallback settings for the plugin.
+# Database-persisted settings take precedence over these defaults.
+
+# Database Configuration (V11)
+database:
+  # Database type: "sqlite" or "supabase"
+  type: "sqlite"
+
+  # SQLite Configuration (when type: "sqlite")
+  sqlite:
+    file: "villager_data.db"
+
+  # Supabase Configuration (when type: "supabase")
+  # WARNING: Replace with your actual Supabase credentials
+  supabase:
+    url: "https://your-project.supabase.co"
+    apiKey: "your-anon-key"
+    serviceKey: "your-service-key"
+    schema: "public"
+
+  # PostgreSQL Configuration (when type: "postgresql")
+  # Direct JDBC connection to PostgreSQL databases
+  postgresql:
+    connectionString: "postgresql://localhost:5432/villager_trades"
+
+# General settings
+settings:
+  # Enable/disable villager trade management
+  trade_management_enabled: true
+
+  # Custom restock system settings
+  custom_restock_enabled: false
+  restock_interval_minutes: 30
+  restock_limit_per_day: 3
+  unlimited_restock: false
+
+  # Instant restock feature (new in v10.1)
+  instant_restock_enabled: false
+
+  # Item Banning System (V11 feature)
+  # Items that are banned from appearing in any villager trades
+  banned_items:
+    # Banned items will not appear in any villager trades
+    # Enchanted variants are automatically banned when base item is banned
+    - "diamond_sword"      # Example: Ban diamond swords
+    - "enchanted_golden_apple"  # Example: Ban enchanted golden apples
+    # Add more banned items here as needed
+
+# Performance settings (for advanced users)
+performance:
+  # Villager trade monitor update frequency in ticks (20 = 1 second)
+  # Lower values = more frequent checks = higher CPU usage
+  trade_monitor_frequency: 60
+
+  # Villager proximity scanning radius (blocks)
+  # Higher values = scan more villagers = higher CPU usage
+  villager_scan_radius: 32
+
+# Logging settings (for debugging)
+logging:
+  # Enable detailed database operation logging
+  debug_database: false
+
+  # Enable trade processing logging
+  debug_trades: false
+
+  # Log villager restock operations
+  debug_restock: false
+
+# Backup settings
+backup:
+  # Automatically backup custom prices on plugin disable
+  auto_backup_prices: true
+
+  # Maximum number of backup files to keep
+  max_backup_files: 10
+
+# Dynamic Trade Detection Settings (V11 feature)
+dynamic_trades:
+  # Enable dynamic trade detection for discovering new trades
+  enabled: true
+
+  # Maximum age for dynamic trade data in days
+  max_data_age_days: 30
+
+  # Minimum trade usage count before considering for banning
+  min_usage_count: 5
+
+  # Enable automatic cleanup of old dynamic trade data
+  auto_cleanup: true
+
+  # Cleanup interval in hours
+  cleanup_interval_hours: 24
+
+  # Trade completion tracking settings
+  completion_tracking:
+    # Enable tracking of completed trades for analysis
+    enabled: true
+    
+    # Maximum completion records to keep per villager
+    max_completions_per_villager: 100
+    
+    # Time window for completion tracking in minutes
+    tracking_window_minutes: 60
+
+# Trade Pricing Configuration (Phase 5: Universal Trade Manipulation)
+# Configure custom prices for all villager professions and trades
+pricing:
+  # Legacy enchanted book pricing (backward compatibility)
+  enchanted_books:
+    # Default price for enchanted books not explicitly configured
+    default_price: 15
+
+    # Individual enchantment pricing (max 64 emeralds)
+    protection: 20
+    protection_2: 30
+    protection_3: 40
+    protection_4: 50
+    protection_5: 60
+
+    damage_all: 25
+    damage_all_2: 35
+    damage_all_3: 45
+    damage_all_4: 55
+    damage_all_5: 64
+
+    dig_speed: 20
+    dig_speed_2: 30
+    dig_speed_3: 40
+    dig_speed_4: 50
+    dig_speed_5: 60
+
+    durability: 15
+    durability_2: 25
+    durability_3: 35
+
+    loot_bonus_blocks: 30
+    loot_bonus_blocks_2: 40
+    loot_bonus_blocks_3: 50
+
+    loot_bonus_mobs: 25
+    loot_bonus_mobs_2: 35
+    loot_bonus_mobs_3: 45
+
+    arrow_damage: 20
+    arrow_damage_2: 30
+    arrow_damage_3: 40
+    arrow_damage_4: 50
+    arrow_damage_5: 60
+
+    arrow_knockback: 15
+    arrow_knockback_2: 25
+
+    arrow_fire: 20
+
+    arrow_infinite: 30
+
+    thorns: 25
+    thorns_2: 35
+    thorns_3: 45
+
+    water_worker: 15
+
+    respiration: 20
+    respiration_2: 30
+    respiration_3: 40
+
+    frost_walker: 25
+    frost_walker_2: 35
+
+    mending: 45
+
+  # Universal trade pricing by profession
+  professions:
+    armorer:
+      # Novice (1-5)
+      coal_15_emerald_1: 1    # Coal -> Emeralds
+      iron_ingot_5_emerald_1: 1  # Iron Ingot -> Emeralds
+      lapis_lazuli_1_emerald_1: 1  # Lapis Lazuli -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_4_iron_boots_1: 5   # Emeralds -> Iron Boots
+      emerald_5_iron_helmet_1: 6  # Emeralds -> Iron Helmet
+      emerald_4_iron_leggings_1: 5  # Emeralds -> Iron Leggings
+      emerald_7_iron_chestplate_1: 8  # Emeralds -> Iron Chestplate
+
+      # Journeyman (11-15)
+      emerald_1_bell_1: 36   # Emeralds -> Bell
+      emerald_5_chainmail_helmet_1: 6  # Emeralds -> Chainmail Helmet
+      emerald_4_chainmail_chestplate_1: 5  # Emeralds -> Chainmail Chestplate
+
+      # Expert (16-20)
+      emerald_1_shield_1: 5   # Emeralds -> Shield
+      emerald_3_chainmail_leggings_1: 4  # Emeralds -> Chainmail Leggings
+      emerald_1_chainmail_boots_1: 2  # Emeralds -> Chainmail Boots
+
+      # Master (21-25)
+      emerald_30_diamond_leggings_1: 35  # Emeralds -> Diamond Leggings
+      emerald_13_diamond_boots_1: 15  # Emeralds -> Diamond Boots
+
+    butcher:
+      # Novice (1-5)
+      chicken_14_emerald_1: 1   # Chicken -> Emeralds
+      porkchop_7_emerald_1: 1   # Porkchop -> Emeralds
+      rabbit_4_emerald_1: 1     # Rabbit -> Emeralds
+      coal_15_emerald_1: 1      # Coal -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_1_cooked_chicken_8: 2   # Emeralds -> Cooked Chicken
+      emerald_1_cooked_porkchop_5: 2  # Emeralds -> Cooked Porkchop
+      emerald_2_cooked_rabbit_1: 3    # Emeralds -> Cooked Rabbit
+
+      # Journeyman (11-15)
+      emerald_1_rabbit_stew_1: 5  # Emeralds -> Rabbit Stew
+
+      # Expert (16-20)
+      emerald_1_cooked_beef_6: 2   # Emeralds -> Cooked Beef
+      emerald_1_cooked_mutton_6: 2 # Emeralds -> Cooked Mutton
+
+      # Master (21-25)
+      nether_wart_1_emerald_1: 1  # Nether Wart -> Emeralds
+
+    cartographer:
+      # Novice (1-5)
+      paper_24_emerald_1: 1     # Paper -> Emeralds
+      compass_1_emerald_1: 1    # Compass -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_7_map_1: 8       # Emeralds -> Map
+      emerald_1_ocean_explorer_map_1: 13  # Emeralds -> Ocean Explorer Map
+
+      # Journeyman (11-15)
+      emerald_1_woodland_explorer_map_1: 14  # Emeralds -> Woodland Explorer Map
+      emerald_1_treasure_map_1: 14  # Emeralds -> Treasure Map
+
+      # Expert (16-20)
+      emerald_14_item_frame_1: 15  # Emeralds -> Item Frame
+
+      # Master (21-25)
+      emerald_8_white_banner_1: 9   # Emeralds -> White Banner
+      emerald_8_blue_banner_1: 9    # Emeralds -> Blue Banner
+      emerald_8_light_blue_banner_1: 9  # Emeralds -> Light Blue Banner
+      emerald_8_red_banner_1: 9     # Emeralds -> Red Banner
+      emerald_8_pink_banner_1: 9    # Emeralds -> Pink Banner
+      emerald_8_green_banner_1: 9   # Emeralds -> Green Banner
+      emerald_8_lime_banner_1: 9    # Emeralds -> Lime Banner
+      emerald_8_gray_banner_1: 9    # Emeralds -> Gray Banner
+      emerald_8_black_banner_1: 9   # Emeralds -> Black Banner
+      emerald_8_purple_banner_1: 9  # Emeralds -> Purple Banner
+      emerald_8_magenta_banner_1: 9 # Emeralds -> Magenta Banner
+      emerald_8_cyan_banner_1: 9    # Emeralds -> Cyan Banner
+      emerald_8_brown_banner_1: 9   # Emeralds -> Brown Banner
+      emerald_8_orange_banner_1: 9  # Emeralds -> Orange Banner
+      emerald_8_yellow_banner_1: 9  # Emeralds -> Yellow Banner
+
+    cleric:
+      # Novice (1-5)
+      rotten_flesh_32_emerald_1: 1  # Rotten Flesh -> Emeralds
+      gold_ingot_3_emerald_1: 1     # Gold Ingot -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_2_redstone_1: 3      # Emeralds -> Redstone
+      emerald_1_lapis_lazuli_1: 2  # Emeralds -> Lapis Lazuli
+
+      # Journeyman (11-15)
+      emerald_4_glowstone_1: 5     # Emeralds -> Glowstone
+      emerald_1_ender_pearl_1: 5   # Emeralds -> Ender Pearl
+
+      # Expert (16-20)
+      emerald_5_experience_bottle_1: 6  # Emeralds -> Experience Bottle
+      emerald_1_nether_wart_1: 2   # Emeralds -> Nether Wart
+
+      # Master (21-25)
+      emerald_20_blaze_rod_1: 25   # Emeralds -> Blaze Rod
+
+    farmer:
+      # Novice (1-5)
+      wheat_20_emerald_1: 1       # Wheat -> Emeralds
+      potato_26_emerald_1: 1      # Potato -> Emeralds
+      carrot_22_emerald_1: 1      # Carrot -> Emeralds
+      beetroot_15_emerald_1: 1    # Beetroot -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_1_bread_6: 2        # Emeralds -> Bread
+      emerald_1_pumpkin_6: 2      # Emeralds -> Pumpkin
+      emerald_1_melon_4: 2        # Emeralds -> Melon
+
+      # Journeyman (11-15)
+      emerald_1_apple_4: 3        # Emeralds -> Apple
+      emerald_1_cookie_18: 4      # Emeralds -> Cookie
+
+      # Expert (16-20)
+      emerald_3_cake_1: 4         # Emeralds -> Cake
+      emerald_1_golden_carrot_3: 5  # Emeralds -> Golden Carrot
+      emerald_1_glistering_melon_slice_3: 4  # Emeralds -> Glistering Melon Slice
+
+      # Master (21-25)
+      emerald_1_suspicious_stew_1: 6  # Emeralds -> Suspicious Stew
+
+    fisherman:
+      # Novice (1-5)
+      string_20_emerald_1: 1      # String -> Emeralds
+      coal_10_emerald_1: 1        # Coal -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_6_campfire_1: 7     # Emeralds -> Campfire
+      emerald_1_fishing_rod_1: 3  # Emeralds -> Fishing Rod
+
+      # Journeyman (11-15)
+      emerald_20_cod_bucket_1: 25  # Emeralds -> Cod Bucket
+      emerald_10_salmon_bucket_1: 13  # Emeralds -> Salmon Bucket
+
+      # Expert (16-20)
+      emerald_1_tropical_fish_bucket_1: 15  # Emeralds -> Tropical Fish Bucket
+
+      # Master (21-25)
+      emerald_1_pufferfish_bucket_1: 15  # Emeralds -> Pufferfish Bucket
+
+    fletcher:
+      # Novice (1-5)
+      stick_32_emerald_1: 1       # Stick -> Emeralds
+      string_1_emerald_1: 1       # String -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_2_arrow_16: 3       # Emeralds -> Arrow
+      emerald_1_bow_1: 3          # Emeralds -> Bow
+
+      # Journeyman (11-15)
+      emerald_13_crossbow_1: 15   # Emeralds -> Crossbow
+
+      # Expert (16-20)
+      emerald_2_trident_1: 30     # Emeralds -> Trident
+
+      # Master (21-25)
+      emerald_2_nautilus_shell_1: 25  # Emeralds -> Nautilus Shell
+
+    leatherworker:
+      # Novice (1-5)
+      leather_6_emerald_1: 1      # Leather -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_3_leather_pants_1: 4  # Emeralds -> Leather Pants
+      emerald_7_leather_tunic_1: 8  # Emeralds -> Leather Tunic
+
+      # Journeyman (11-15)
+      emerald_8_saddle_1: 10      # Emeralds -> Saddle
+      flint_26_emerald_1: 1       # Flint -> Emeralds
+
+      # Expert (16-20)
+      emerald_6_leather_helmet_1: 7  # Emeralds -> Leather Helmet
+      emerald_5_leather_boots_1: 6   # Emeralds -> Leather Boots
+
+      # Master (21-25)
+      emerald_7_leather_chestplate_1: 9  # Emeralds -> Leather Chestplate
+      emerald_4_leather_leggings_1: 5   # Emeralds -> Leather Leggings
+
+    librarian:
+      # Enchanted books are handled in the enchanted_books section above
+      # Librarian also has some non-enchanted book trades that can be configured here
+      # Novice (1-5)
+      paper_24_emerald_1: 1     # Paper -> Emeralds
+      emerald_1_book_1: 2       # Emeralds -> Book
+
+      # Apprentice (6-10)
+      emerald_5_bookshelf_1: 6  # Emeralds -> Bookshelf
+      emerald_7_glass_1: 8      # Emeralds -> Glass
+
+      # Journeyman (11-15)
+      emerald_11_obsidian_1: 12 # Emeralds -> Obsidian
+      emerald_15_ender_chest_1: 16  # Emeralds -> Ender Chest
+
+      # Expert (16-20)
+      emerald_22_enchanted_book_1: 25  # Emeralds -> Enchanted Book (special trade)
+
+      # Master (21-25)
+      emerald_28_emerald_block_1: 30  # Emeralds -> Emerald Block
+
+    mason:
+      # Novice (1-5)
+      clay_ball_10_emerald_1: 1   # Clay Ball -> Emeralds
+      stone_20_emerald_1: 1       # Stone -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_1_bricks_10: 2      # Emeralds -> Bricks
+      emerald_1_stone_bricks_4: 2 # Emeralds -> Stone Bricks
+
+      # Journeyman (11-15)
+      emerald_1_exposed_chiseled_stone_bricks_1: 2  # Emeralds -> Exposed Chiseled Stone Bricks
+      emerald_1_weathered_chiseled_stone_bricks_1: 2  # Emeralds -> Weathered Chiseled Stone Bricks
+      emerald_1_oxidized_chiseled_stone_bricks_1: 2  # Emeralds -> Oxidized Chiseled Stone Bricks
+      emerald_1_waxed_exposed_chiseled_stone_bricks_1: 2  # Emeralds -> Waxed Exposed Chiseled Stone Bricks
+      emerald_1_waxed_weathered_chiseled_stone_bricks_1: 2  # Emeralds -> Waxed Weathered Chiseled Stone Bricks
+      emerald_1_waxed_oxidized_chiseled_stone_bricks_1: 2  # Emeralds -> Waxed Oxidized Chiseled Stone Bricks
+
+      # Expert (16-20)
+      emerald_1_quartz_pillar_1: 2  # Emeralds -> Quartz Pillar
+      emerald_1_quartz_block_1: 2   # Emeralds -> Quartz Block
+
+      # Master (21-25)
+      emerald_1_gilded_blackstone_1: 25  # Emeralds -> Gilded Blackstone
+
+    shepherd:
+      # Novice (1-5)
+      white_wool_18_emerald_1: 1   # White Wool -> Emeralds
+      brown_wool_18_emerald_1: 1   # Brown Wool -> Emeralds
+      black_wool_18_emerald_1: 1   # Black Wool -> Emeralds
+      gray_wool_18_emerald_1: 1    # Gray Wool -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_1_shears_1: 3        # Emeralds -> Shears
+      emerald_2_white_wool_1: 3    # Emeralds -> White Wool
+      emerald_2_orange_wool_1: 3   # Emeralds -> Orange Wool
+      emerald_2_magenta_wool_1: 3  # Emeralds -> Magenta Wool
+      emerald_2_light_blue_wool_1: 3  # Emeralds -> Light Blue Wool
+      emerald_2_yellow_wool_1: 3   # Emeralds -> Yellow Wool
+      emerald_2_lime_wool_1: 3     # Emeralds -> Lime Wool
+      emerald_2_pink_wool_1: 3     # Emeralds -> Pink Wool
+      emerald_2_gray_wool_1: 3     # Emeralds -> Gray Wool
+      emerald_2_light_gray_wool_1: 3  # Emeralds -> Light Gray Wool
+      emerald_2_cyan_wool_1: 3     # Emeralds -> Cyan Wool
+      emerald_2_purple_wool_1: 3   # Emeralds -> Purple Wool
+      emerald_2_blue_wool_1: 3     # Emeralds -> Blue Wool
+      emerald_2_brown_wool_1: 3    # Emeralds -> Brown Wool
+      emerald_2_green_wool_1: 3    # Emeralds -> Green Wool
+      emerald_2_red_wool_1: 3      # Emeralds -> Red Wool
+      emerald_2_black_wool_1: 3    # Emeralds -> Black Wool
+
+      # Journeyman (11-15)
+      emerald_3_white_carpet_1: 4   # Emeralds -> White Carpet
+      emerald_3_orange_carpet_1: 4  # Emeralds -> Orange Carpet
+      emerald_3_magenta_carpet_1: 4 # Emeralds -> Magenta Carpet
+      emerald_3_light_blue_carpet_1: 4  # Emeralds -> Light Blue Carpet
+      emerald_3_yellow_carpet_1: 4  # Emeralds -> Yellow Carpet
+      emerald_3_lime_carpet_1: 4    # Emeralds -> Lime Carpet
+      emerald_3_pink_carpet_1: 4    # Emeralds -> Pink Carpet
+      emerald_3_gray_carpet_1: 4    # Emeralds -> Gray Carpet
+      emerald_3_light_gray_carpet_1: 4  # Emeralds -> Light Gray Carpet
+      emerald_3_cyan_carpet_1: 4    # Emeralds -> Cyan Carpet
+      emerald_3_purple_carpet_1: 4  # Emeralds -> Purple Carpet
+      emerald_3_blue_carpet_1: 4    # Emeralds -> Blue Carpet
+      emerald_3_brown_carpet_1: 4   # Emeralds -> Brown Carpet
+      emerald_3_green_carpet_1: 4   # Emeralds -> Green Carpet
+      emerald_3_red_carpet_1: 4     # Emeralds -> Red Carpet
+      emerald_3_black_carpet_1: 4   # Emeralds -> Black Carpet
+
+      # Expert (16-20)
+      emerald_1_white_bed_1: 5     # Emeralds -> White Bed
+      emerald_1_orange_bed_1: 5    # Emeralds -> Orange Bed
+      emerald_1_magenta_bed_1: 5   # Emeralds -> Magenta Bed
+      emerald_1_light_blue_bed_1: 5  # Emeralds -> Light Blue Bed
+      emerald_1_yellow_bed_1: 5    # Emeralds -> Yellow Bed
+      emerald_1_lime_bed_1: 5      # Emeralds -> Lime Bed
+      emerald_1_pink_bed_1: 5      # Emeralds -> Pink Bed
+      emerald_1_gray_bed_1: 5      # Emeralds -> Gray Bed
+      emerald_1_light_gray_bed_1: 5  # Emeralds -> Light Gray Bed
+      emerald_1_cyan_bed_1: 5      # Emeralds -> Cyan Bed
+      emerald_1_purple_bed_1: 5    # Emeralds -> Purple Bed
+      emerald_1_blue_bed_1: 5      # Emeralds -> Blue Bed
+      emerald_1_brown_bed_1: 5     # Emeralds -> Brown Bed
+      emerald_1_green_bed_1: 5     # Emeralds -> Green Bed
+      emerald_1_red_bed_1: 5       # Emeralds -> Red Bed
+      emerald_1_black_bed_1: 5     # Emeralds -> Black Bed
+
+      # Master (21-25)
+      emerald_2_white_banner_1: 3   # Emeralds -> White Banner
+      emerald_2_blue_banner_1: 3    # Emeralds -> Blue Banner
+      emerald_2_light_blue_banner_1: 3  # Emeralds -> Light Blue Banner
+      emerald_2_red_banner_1: 3     # Emeralds -> Red Banner
+      emerald_2_pink_banner_1: 3    # Emeralds -> Pink Banner
+      emerald_2_green_banner_1: 3   # Emeralds -> Green Banner
+      emerald_2_lime_banner_1: 3    # Emeralds -> Lime Banner
+      emerald_2_gray_banner_1: 3    # Emeralds -> Gray Banner
+      emerald_2_black_banner_1: 3   # Emeralds -> Black Banner
+      emerald_2_purple_banner_1: 3  # Emeralds -> Purple Banner
+      emerald_2_magenta_banner_1: 3 # Emeralds -> Magenta Banner
+      emerald_2_cyan_banner_1: 3    # Emeralds -> Cyan Banner
+      emerald_2_brown_banner_1: 3   # Emeralds -> Brown Banner
+      emerald_2_orange_banner_1: 3  # Emeralds -> Orange Banner
+      emerald_2_yellow_banner_1: 3  # Emeralds -> Yellow Banner
+
+    toolsmith:
+      # Novice (1-5)
+      coal_15_emerald_1: 1        # Coal -> Emeralds
+      iron_ingot_4_emerald_1: 1   # Iron Ingot -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_1_stone_pickaxe_1: 2  # Emeralds -> Stone Pickaxe
+      emerald_1_stone_shovel_1: 2   # Emeralds -> Stone Shovel
+      emerald_3_stone_axe_1: 4      # Emeralds -> Stone Axe
+      emerald_1_stone_hoe_1: 2      # Emeralds -> Stone Hoe
+
+      # Journeyman (11-15)
+      emerald_30_bell_1: 35       # Emeralds -> Bell
+      emerald_1_iron_shovel_1: 2   # Emeralds -> Iron Shovel
+      emerald_2_iron_pickaxe_1: 3  # Emeralds -> Iron Pickaxe
+      emerald_3_iron_axe_1: 4      # Emeralds -> Iron Axe
+
+      # Expert (16-20)
+      emerald_4_diamond_shovel_1: 5  # Emeralds -> Diamond Shovel
+      emerald_3_diamond_pickaxe_1: 4  # Emeralds -> Diamond Pickaxe
+
+      # Master (21-25)
+      emerald_36_diamond_hoe_1: 40  # Emeralds -> Diamond Hoe
+
+    weaponsmith:
+      # Novice (1-5)
+      coal_15_emerald_1: 1        # Coal -> Emeralds
+      iron_ingot_4_emerald_1: 1   # Iron Ingot -> Emeralds
+
+      # Apprentice (6-10)
+      emerald_3_iron_sword_1: 4   # Emeralds -> Iron Sword
+      emerald_1_iron_axe_1: 2     # Emeralds -> Iron Axe
+
+      # Journeyman (11-15)
+      emerald_1_flint_and_steel_1: 2  # Emeralds -> Flint and Steel
+      emerald_5_diamond_sword_1: 6  # Emeralds -> Diamond Sword
+      emerald_2_diamond_axe_1: 3   # Emeralds -> Diamond Axe
+
+      # Expert (16-20)
+      emerald_2_diamond_sword_1: 3  # Emeralds -> Diamond Sword
+
+      # Master (21-25)
+      emerald_13_netherite_sword_1: 15  # Emeralds -> Netherite Sword
+
+# Advanced settings (don't modify unless you know what you're doing)
+advanced:
+  # Database connection pool size
+  db_thread_pool_size: 2
+
+  # Async operation timeout in seconds
+  async_timeout_seconds: 30
+
+  # Platform-specific optimizations
+  folia_optimizations: true
+  paper_optimizations: true
+  spigot_compatibility_mode: false
+
+# V11 Enterprise Features: Metrics & Monitoring
+metrics:
+  # Enable HTTP endpoints for metrics and health checks
+  enabled: false
+
+  # HTTP server configuration
+  host: "localhost"
+  port: 8080
+
+  # Prometheus integration (requires metrics.enabled: true)
+  prometheus:
+    enabled: true
+
+  # Health check configuration
+  health_check:
+    # Health check interval in seconds
+    interval_seconds: 30
+
+    # Enable detailed health logging
+    detailed_logging: false

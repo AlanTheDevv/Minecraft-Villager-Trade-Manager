@@ -14,9 +14,7 @@ import org.bukkit.event.entity.EntityTransformEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.raid.RaidFinishEvent;
 
-/**
- * Listener class for handling villager trade events
- */
+
 public class VillagerTradeListener implements Listener {
 
     private final VillagerTradeManager plugin;
@@ -39,23 +37,20 @@ public class VillagerTradeListener implements Listener {
         if (event.getRightClicked().getType() == EntityType.VILLAGER) {
             Player player = event.getPlayer();
 
-            // Remove Hero of the Village effect if available
+            
             tradeService.removeHeroEffect(player);
 
             Villager villager = (Villager) event.getRightClicked();
 
-            // Process trades - use region-safe scheduling for Folia
+            
             TaskScheduler taskScheduler = plugin.getTaskScheduler();
-            if (platformService.isFoliaPlatform()) {
-                taskScheduler.runSyncForEntity(villager, () -> tradeService.processVillagerTrades(villager));
-            } else {
-                tradeService.processVillagerTrades(villager);
-            }
+            
+            platformService.executeRegionSafeForEntity(taskScheduler, villager, () -> tradeService.processVillagerTrades(villager));
 
-            // Schedule additional processing to catch any late updates
+            
             taskScheduler.runSyncLaterForEntity(villager, () -> tradeService.processVillagerTrades(villager), 1L);
 
-            // Handle instant restock if enabled
+            
             if (restockService.isInstantRestockEnabled()) {
                 restockService.handleInstantRestock(villager, platformService, taskScheduler);
             }
@@ -70,13 +65,10 @@ public class VillagerTradeListener implements Listener {
             if (event.getTransformReason() == EntityTransformEvent.TransformReason.CURED) {
                 Villager villager = (Villager) event.getEntity();
 
-                // Process trades - use region-safe scheduling for Folia
+                
                 TaskScheduler taskScheduler = plugin.getTaskScheduler();
-                if (platformService.isFoliaPlatform()) {
-                    taskScheduler.runSyncForEntity(villager, () -> tradeService.processVillagerTrades(villager));
-                } else {
-                    tradeService.processVillagerTrades(villager);
-                }
+                
+                platformService.executeRegionSafeForEntity(taskScheduler, villager, () -> tradeService.processVillagerTrades(villager));
             }
         }
     }
@@ -85,11 +77,18 @@ public class VillagerTradeListener implements Listener {
     public void onRaidFinish(RaidFinishEvent event) {
         if (!tradeService.isTradeManagementEnabled() || !tradeService.hasRaidEvents()) return;
 
-        // Prevent Hero of the Village effect by removing it from winners
+        
         for (Player player : event.getWinners()) {
             if (tradeService.hasHeroOfTheVillageEffect()) {
                 tradeService.removeHeroEffect(player);
             }
         }
     }
+
+    
+    public void cleanup() {
+        
+        plugin.getLogger().fine("VillagerTradeListener cleanup completed - event handlers will be unregistered automatically by Bukkit");
+    }
 }
+

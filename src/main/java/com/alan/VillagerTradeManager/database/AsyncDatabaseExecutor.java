@@ -11,9 +11,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
-/**
- * Asynchronous database executor with thread pool management
- */
+
 public class AsyncDatabaseExecutor {
 
     private final Plugin plugin;
@@ -27,23 +25,26 @@ public class AsyncDatabaseExecutor {
         plugin.getLogger().info("Async Database Executor started (" + threadPoolSize + " threads)");
     }
 
-    /**
-     * Execute a database operation asynchronously
-     */
+    
     public void executeAsync(Runnable operation) {
-        databaseExecutor.execute(operation);
+        databaseExecutor.execute(() -> {
+            try {
+                operation.run();
+        } catch (Exception e) {
+            plugin.getLogger().severe("Async database operation failed: " + e.getMessage());
+            if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
+                plugin.getLogger().warning("Stack trace: " + e);
+            }
+        }
+        });
     }
 
-    /**
-     * Execute a database query asynchronously and return a result
-     */
+    
     public <T> CompletableFuture<T> queryAsync(Function<Connection, T> queryFunction, Connection connection) {
         return CompletableFuture.supplyAsync(() -> queryFunction.apply(connection), databaseExecutor);
     }
 
-    /**
-     * Shutdown the executor service gracefully
-     */
+    
     public void shutdown() {
         plugin.getLogger().info("Shutting down Async Database Executor...");
         databaseExecutor.shutdown();
@@ -64,3 +65,4 @@ public class AsyncDatabaseExecutor {
         return threadPoolSize;
     }
 }
+

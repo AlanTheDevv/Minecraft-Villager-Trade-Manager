@@ -3,18 +3,153 @@ version: '${project.version}'
 main: com.alan.VillagerTradeManager.VillagerTradeManager
 api-version: '1.20'
 author: Alan
-description: Complete control over villager trading economics with custom pricing and discount prevention. Folia compatible.
+description: Complete control over villager trading economics with configurable SQLite/Supabase database support. Folia compatible.
 website: https://github.com/Eldrath-Dev/Minecraft-Villager-Trade-Manager
 folia-supported: true
 
 commands:
   villagertrade:
-    description: Manage villager trade prices and discounts
-    usage: /<command> <on|off|status|setprice|restock|restocktime|restocklimit|unlimitedrestock|instantrestock>
+    description: Manage villager trade prices, discounts, and item banning
+    usage: /<command> <on|off|status|setprice|resetprice|listtrades|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems|analyzetrades|inspectvillager|exporttrades|tradedetection|cleardynamictrades>
     permission: villagertrade.manage
     aliases: [vtrade, vt]
+  vtm:
+    description: VillagerTradeManager administration commands
+    usage: /<command> <migrate|migration|help>
+    permission: vtm.admin
+    aliases: [villagertrademanager]
 
 permissions:
   villagertrade.manage:
     description: Allows management of villager trades and prices
+    default: op
+    children:
+      villagertrade.price: true
+      villagertrade.restock: true
+      villagertrade.itembanning: true
+      villagertrade.status: true
+      villagertrade.analysis: true
+  
+  villagertrade.price:
+    description: Allows setting custom trade prices
+    default: op
+    children:
+      villagertrade.setprice: true
+      villagertrade.resetprice: true
+      villagertrade.listtrades: true
+  
+  villagertrade.setprice:
+    description: Set custom prices for villager trades
+    default: op
+  
+  villagertrade.resetprice:
+    description: Reset trade prices to default
+    default: op
+  
+  villagertrade.listtrades:
+    description: List all trades for a profession
+    default: op
+  
+  villagertrade.restock:
+    description: Manage villager restock settings
+    default: op
+    children:
+      villagertrade.restock.enable: true
+      villagertrade.restock.time: true
+      villagertrade.restock.limit: true
+      villagertrade.restock.unlimited: true
+      villagertrade.restock.instant: true
+  
+  villagertrade.restock.enable:
+    description: Enable/disable custom restock system
+    default: op
+  
+  villagertrade.restock.time:
+    description: Set restock time intervals
+    default: op
+  
+  villagertrade.restock.limit:
+    description: Set daily restock limits
+    default: op
+  
+  villagertrade.restock.unlimited:
+    description: Toggle unlimited restocking
+    default: op
+  
+  villagertrade.restock.instant:
+    description: Enable/disable instant restocking
+    default: op
+  
+  villagertrade.itembanning:
+    description: Manage item banning system
+    default: op
+    children:
+      villagertrade.banitem: true
+      villagertrade.unbanitem: true
+      villagertrade.listbanneditems: true
+  
+  villagertrade.banitem:
+    description: Ban items from villager trades
+    default: op
+  
+  villagertrade.unbanitem:
+    description: Remove item bans from villager trades
+    default: op
+  
+  villagertrade.listbanneditems:
+    description: List all banned items
+    default: op
+  
+  villagertrade.status:
+    description: Check plugin status and settings
+    default: op
+  
+  villagertrade.analysis:
+    description: Access trade analysis features
+    default: op
+    children:
+      villagertrade.analyzetrades: true
+      villagertrade.inspectvillager: true
+      villagertrade.exporttrades: true
+      villagertrade.tradedetection: true
+      villagertrade.cleardynamictrades: true
+  
+  villagertrade.analyzetrades:
+    description: Show trade statistics and analysis
+    default: op
+  
+  villagertrade.inspectvillager:
+    description: Analyze nearest villager's trades
+    default: op
+  
+  villagertrade.exporttrades:
+    description: Export trade configurations
+    default: op
+  
+  villagertrade.tradedetection:
+    description: Control dynamic trade detection
+    default: op
+  
+  villagertrade.cleardynamictrades:
+    description: Clear dynamic trade data
+    default: op
+  
+  vtm.admin:
+    description: Full administrative access to VillagerTradeManager
+    default: op
+    children:
+      vtm.admin.migrate: true
+      vtm.admin.status: true
+      vtm.admin.metrics: true
+  
+  vtm.admin.migrate:
+    description: Allows database migration operations
+    default: op
+  
+  vtm.admin.status:
+    description: Check detailed plugin status
+    default: op
+  
+  vtm.admin.metrics:
+    description: Access plugin metrics and health checks
     default: op
