@@ -42,69 +42,72 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
     }
 
     private void registerCommandHandlers() {
-        
+
         commandRegistry.registerHandler("setprice", new PriceCommandHandler(plugin, tradeService));
         commandRegistry.registerHandler("listtrades", new PriceCommandHandler(plugin, tradeService));
         commandRegistry.registerHandler("resetprice", new PriceCommandHandler(plugin, tradeService));
 
-        
+        // Level progression commands
+        commandRegistry.registerHandler("level", new LevelCommandHandler(plugin, plugin.getVillagerLevelService()));
+
         commandRegistry.registerHandler("restock", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("restocktime", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("restocklimit", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("unlimitedrestock", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("instantrestock", new RestockCommandHandler(restockService, settingsService));
 
-        
+        commandRegistry.registerHandler("stock", new StockCommandHandler(plugin, plugin.getStockService()));
+
         commandRegistry.registerHandler("on", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
         commandRegistry.registerHandler("off", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
         commandRegistry.registerHandler("status", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
         commandRegistry.registerHandler("memory", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
+
+        // Wandering trader commands
+        commandRegistry.registerHandler("wanderingtrader", new WanderingTraderCommandHandler(plugin, plugin.getWanderingTraderService()));
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (command.getName().equalsIgnoreCase("villagertrade")) {
-            if (args.length == 0) {
-                sender.sendMessage("§cUsage: /villagertrade <on|off|status|setprice|listtrades|resetprice|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems>");
+        if (args.length == 0) {
+            sender.sendMessage("§cUsage: /villagertrade <on|off|status|setprice|listtrades|resetprice|level|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|stock|banitem|unbanitem|listbanneditems|wanderingtrader>");
+            sender.sendMessage("§7Current status: " + (tradeService.isTradeManagementEnabled() ? "§aActive" : "§cInactive"));
+            return true;
+        }
+
+        String subCommand = args[0].toLowerCase();
+
+
+        if (commandRegistry.isCommandRegistered(subCommand)) {
+            String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
+            return commandRegistry.handleCommand(sender, subCommand, subArgs);
+        }
+
+
+        switch (subCommand) {
+            case "inspectvillager":
+                return handleInspectVillagerCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "analyzetrades":
+                return handleAnalyzeTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "exporttrades":
+                return handleExportTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "importtrades":
+                return handleImportTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "cleardynamictrades":
+                return handleClearDynamicTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "tradedetection":
+                return handleTradeDetectionCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "banitem":
+                return handleBanItemCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "unbanitem":
+                return handleUnbanItemCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            case "listbanneditems":
+                return handleListBannedItemsCommand(sender, Arrays.copyOfRange(args, 1, args.length));
+            default:
+                sender.sendMessage("§cUsage: /villagertrade <on|off|status|setprice|listtrades|resetprice|level|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|stock|banitem|unbanitem|listbanneditems|wanderingtrader>");
                 sender.sendMessage("§7Current status: " + (tradeService.isTradeManagementEnabled() ? "§aActive" : "§cInactive"));
                 return true;
-            }
-
-            String subCommand = args[0].toLowerCase();
-
-            
-            if (commandRegistry.isCommandRegistered(subCommand)) {
-                String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
-                return commandRegistry.handleCommand(sender, subCommand, subArgs);
-            }
-
-            
-            switch (subCommand) {
-                case "inspectvillager":
-                    return handleInspectVillagerCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "analyzetrades":
-                    return handleAnalyzeTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "exporttrades":
-                    return handleExportTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "importtrades":
-                    return handleImportTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "cleardynamictrades":
-                    return handleClearDynamicTradesCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "tradedetection":
-                    return handleTradeDetectionCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "banitem":
-                    return handleBanItemCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "unbanitem":
-                    return handleUnbanItemCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                case "listbanneditems":
-                    return handleListBannedItemsCommand(sender, Arrays.copyOfRange(args, 1, args.length));
-                default:
-                    sender.sendMessage("§cUsage: /villagertrade <on|off|status|setprice|listtrades|resetprice|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems>");
-                    sender.sendMessage("§7Current status: " + (tradeService.isTradeManagementEnabled() ? "§aActive" : "§cInactive"));
-                    return true;
-            }
         }
-        return false;
     }
 
 
@@ -688,49 +691,47 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (command.getName().equalsIgnoreCase("villagertrade")) {
-            if (args.length == 1) {
-                List<String> completions = new ArrayList<>();
-                List<String> commands = Arrays.asList(
-                        "on", "off", "status", "setprice", "listtrades", "resetprice",
-                        "inspectvillager", "analyzetrades", "exporttrades", "importtrades",
-                        "cleardynamictrades", "tradedetection",
-                        "restock", "restocktime", "restocklimit", "unlimitedrestock", "instantrestock",
-                        "banitem", "unbanitem", "listbanneditems"
-                );
+        if (args.length == 1) {
+            List<String> completions = new ArrayList<>();
+            List<String> commands = Arrays.asList(
+                    "on", "off", "status", "setprice", "listtrades", "resetprice", "level",
+                    "inspectvillager", "analyzetrades", "exporttrades", "importtrades",
+                    "cleardynamictrades", "tradedetection",
+                    "restock", "restocktime", "restocklimit", "unlimitedrestock", "instantrestock",
+                    "stock", "banitem", "unbanitem", "listbanneditems", "wanderingtrader"
+            );
 
-                StringUtil.copyPartialMatches(args[0], commands, completions);
-                Collections.sort(completions);
-                return completions;
-            } else {
-                
-                String subCommand = args[0].toLowerCase();
-                if (commandRegistry.isCommandRegistered(subCommand)) {
-                    String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
-                    List<String> completions = commandRegistry.getTabCompletions(sender, subCommand, subArgs);
-                    if (completions != null) {
-                        return completions;
-                    }
-                }
+            StringUtil.copyPartialMatches(args[0], commands, completions);
+            Collections.sort(completions);
+            return completions;
+        } else {
 
-                
-                if (args.length == 2 && args[0].equalsIgnoreCase("exporttrades")) {
-                    List<String> completions = Arrays.asList("json", "yaml");
-                    List<String> matches = new ArrayList<>();
-                    StringUtil.copyPartialMatches(args[1], completions, matches);
-                    Collections.sort(matches);
-                    return matches;
-                } else if (args.length == 2 && (args[0].equalsIgnoreCase("banitem") ||
-                        args[0].equalsIgnoreCase("unbanitem"))) {
-                    
-                    List<String> itemCompletions = Arrays.stream(Material.values())
-                        .map(material -> material.name().toLowerCase())
-                        .collect(Collectors.toList());
-                    List<String> matches = new ArrayList<>();
-                    StringUtil.copyPartialMatches(args[1], itemCompletions, matches);
-                    Collections.sort(matches);
-                    return matches;
+            String subCommand = args[0].toLowerCase();
+            if (commandRegistry.isCommandRegistered(subCommand)) {
+                String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
+                List<String> completions = commandRegistry.getTabCompletions(sender, subCommand, subArgs);
+                if (completions != null) {
+                    return completions;
                 }
+            }
+
+
+            if (args.length == 2 && args[0].equalsIgnoreCase("exporttrades")) {
+                List<String> completions = Arrays.asList("json", "yaml");
+                List<String> matches = new ArrayList<>();
+                StringUtil.copyPartialMatches(args[1], completions, matches);
+                Collections.sort(matches);
+                return matches;
+            } else if (args.length == 2 && (args[0].equalsIgnoreCase("banitem") ||
+                    args[0].equalsIgnoreCase("unbanitem"))) {
+
+                List<String> itemCompletions = Arrays.stream(Material.values())
+                    .map(material -> material.name().toLowerCase())
+                    .collect(Collectors.toList());
+                List<String> matches = new ArrayList<>();
+                StringUtil.copyPartialMatches(args[1], itemCompletions, matches);
+                Collections.sort(matches);
+                return matches;
             }
         }
         return Collections.emptyList();

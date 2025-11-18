@@ -18,36 +18,28 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
-
 public class RestockService {
 
     private final VillagerTradeManager plugin;
-    private final Connection databaseConnection;
-    private final com.alan.VillagerTradeManager.database.AsyncDatabaseExecutor databaseExecutor;
+    private final DatabaseService databaseService;
     private final SettingsService settingsService;
 
-    
     private boolean customRestockEnabled;
     private int restockIntervalMinutes;
     private int restockLimitPerDay;
     private boolean unlimitedRestock;
-    private boolean instantRestockEnabled; 
+    private boolean instantRestockEnabled;
 
     private Map<UUID, RestockData> villagerRestockData = new ConcurrentHashMap<>();
-    private static final int MAX_RESTOCK_CACHE_SIZE = 5000; 
+    private static final int MAX_RESTOCK_CACHE_SIZE = 5000;
 
-    public RestockService(VillagerTradeManager plugin, Connection databaseConnection,
-                          com.alan.VillagerTradeManager.database.AsyncDatabaseExecutor databaseExecutor,
+    public RestockService(VillagerTradeManager plugin, DatabaseService databaseService,
                           SettingsService settingsService) {
         this.plugin = plugin;
-        this.databaseConnection = databaseConnection;
-        this.databaseExecutor = databaseExecutor;
+        this.databaseService = databaseService;
         this.settingsService = settingsService;
 
-        
         createRestockTable();
-
-        
         loadSettings();
     }
 
@@ -61,17 +53,13 @@ public class RestockService {
 
     private void createRestockTable() {
         try {
-            String createRestockTableSQL = "CREATE TABLE IF NOT EXISTS villager_restock_data (" +
+            databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS villager_restock_data (" +
                     "villager_uuid TEXT PRIMARY KEY, " +
                     "last_restock_time INTEGER, " +
                     "restock_count_today INTEGER, " +
                     "last_reset_day INTEGER" +
-                    ");";
-
-            try (Statement stmt = databaseConnection.createStatement()) {
-                stmt.execute(createRestockTableSQL);
-            }
-        } catch (SQLException e) {
+                    ")", null, "createRestockTable");
+        } catch (DatabaseException e) {
             logDatabaseException("Could not create restock table", e, Level.SEVERE);
         }
     }
@@ -149,12 +137,9 @@ public class RestockService {
 
         
         
-        databaseExecutor.queryAsync(connection -> {
+        databaseService.executeAsync(() -> {
             try {
-                String selectSQL = "SELECT last_restock_time, restock_count_today, last_reset_day FROM villager_restock_data WHERE villager_uuid = ?";
-                try (PreparedStatement pstmt = connection.prepareStatement(selectSQL)) {
-                    pstmt.setString(1, villagerUUID.toString());
-                    ResultSet rs = pstmt.executeQuery();
+                return databaseService.executeQuery("SELECT last_restock_time, restock_count_today, last_reset_day FROM villager_restock_data WHERE villager_uuid = ?", rs -> {
                     if (rs.next()) {
                         return new RestockData(
                                 rs.getLong("last_restock_time"),
@@ -162,16 +147,15 @@ public class RestockService {
                                 rs.getLong("last_reset_day")
                         );
                     }
-                }
-            } catch (SQLException e) {
+                    return new RestockData(0, 0, 0);
+                }, "loadVillagerRestockData");
+            } catch (DatabaseException e) {
                 logDatabaseException("Could not load villager restock data", e, Level.SEVERE);
+                return new RestockData(0, 0, 0);
             }
-            return new RestockData(0, 0, 0);
-        }, databaseConnection).thenAccept(loadedData -> {
-            
+        }, "loadVillagerRestockData").thenAccept(loadedData -> {
             if (loadedData != null) {
                 villagerRestockData.put(villagerUUID, loadedData);
-                
                 enforceCacheSizeLimit();
             }
         }).exceptionally(throwable -> {
@@ -203,20 +187,20 @@ public class RestockService {
     }
 
     private void saveVillagerRestockData(UUID villagerUUID, RestockData data) {
-        databaseExecutor.executeAsync(() -> {
+        databaseService.executeAsync(() -> {
             try {
-                String insertSQL = "INSERT OR REPLACE INTO villager_restock_data (villager_uuid, last_restock_time, restock_count_today, last_reset_day) VALUES (?, ?, ?, ?)";
-                try (PreparedStatement pstmt = databaseConnection.prepareStatement(insertSQL)) {
+                databaseService.executeUpdate("INSERT OR REPLACE INTO villager_restock_data (villager_uuid, last_restock_time, restock_count_today, last_reset_day) VALUES (?, ?, ?, ?)", pstmt -> {
                     pstmt.setString(1, villagerUUID.toString());
                     pstmt.setLong(2, data.lastRestockTime);
                     pstmt.setInt(3, data.restockCountToday);
                     pstmt.setLong(4, data.lastResetDay);
-                    pstmt.executeUpdate();
-                }
-            } catch (SQLException e) {
+                }, "saveVillagerRestockData");
+                return null;
+            } catch (DatabaseException e) {
                 logDatabaseException("Could not save villager restock data", e, Level.SEVERE);
+                return null;
             }
-        });
+        }, "saveVillagerRestockData");
     }
 
     
@@ -282,7 +266,7 @@ public class RestockService {
     public void setInstantRestockEnabled(boolean enabled) { this.instantRestockEnabled = enabled; }
 
     
-    private void logDatabaseException(String context, SQLException e, Level level) {
+    private void logDatabaseException(String context, Exception e, Level level) {
         DatabaseException dbException = new DatabaseException(context + ": " + e.getMessage(),
                 "RestockService", "database_operation", e);
         plugin.getLogger().log(level, dbException.getMessage());

@@ -1,6 +1,7 @@
 package com.alan.VillagerTradeManager.database;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.alan.VillagerTradeManager.exception.DatabaseException;
 import okhttp3.*;
 
 import java.io.IOException;
@@ -99,7 +100,7 @@ public class SupabaseClient {
             return executeRequest(request);
         } catch (Exception e) {
             CompletableFuture<SupabaseResponse> future = new CompletableFuture<>();
-            future.completeExceptionally(new QueryException("Failed to serialize request data", DatabaseType.SUPABASE, "executeMutation", e));
+            future.completeExceptionally(new DatabaseException("Failed to serialize request data", "executeMutation", e));
             return future;
         }
     }
@@ -111,7 +112,7 @@ public class SupabaseClient {
                 String responseBody = response.body() != null ? response.body().string() : "";
                 return new SupabaseResponse(response.code(), responseBody, response.headers());
             } catch (IOException e) {
-                throw new RuntimeException(new ConnectionException("HTTP request failed", DatabaseType.SUPABASE, "executeRequest", e));
+                throw new RuntimeException(new DatabaseException("HTTP request failed", "executeRequest", e));
             }
         });
     }

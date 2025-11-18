@@ -46,11 +46,7 @@ public class PriceCommandHandler implements CommandHandler {
     @Override
     public java.util.List<String> getTabCompletions(CommandSender sender, String[] args) {
         if (args.length == 1) {
-            List<String> completions = Arrays.asList("setprice", "listtrades", "resetprice");
-            List<String> matches = new ArrayList<>();
-            StringUtil.copyPartialMatches(args[0], completions, matches);
-            Collections.sort(matches);
-            return matches;
+            return getProfessionCompletions(args[0]);
         } else if (args.length == 2 && args[0].equalsIgnoreCase("setprice")) {
             
             return getProfessionCompletions(args[1]);
@@ -119,22 +115,20 @@ public class PriceCommandHandler implements CommandHandler {
     }
 
     private boolean handleLegacySetPriceCommand(CommandSender sender, String[] args) {
-        if (args.length < 4) {
+        if (args.length < 3) {
             sender.sendMessage("§cUsage: /villagertrade setprice <enchant> <level> <price>");
             return true;
         }
 
-        String enchantName = args[1].toLowerCase();
+        String enchantName = args[0].toLowerCase();
 
-        
-        ValidationResult<Integer> levelResult = InputValidator.validateEnchantmentLevel(args[2]);
+        ValidationResult<Integer> levelResult = InputValidator.validateEnchantmentLevel(args[1]);
         if (levelResult.isInvalid()) {
             sender.sendMessage("§c" + levelResult.getFirstError().orElse("Invalid enchantment level"));
             return true;
         }
 
-        
-        ValidationResult<Integer> priceResult = InputValidator.validateEmeraldCost(args[3]);
+        ValidationResult<Integer> priceResult = InputValidator.validateEmeraldCost(args[2]);
         if (priceResult.isInvalid()) {
             sender.sendMessage("§c" + priceResult.getFirstError().orElse("Invalid price"));
             return true;

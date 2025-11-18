@@ -1,31 +1,32 @@
 package com.alan.VillagerTradeManager.database;
 
+import com.alan.VillagerTradeManager.exception.VillagerTradeException;
 
-public class DatabaseException extends Exception {
+public class DatabaseException extends VillagerTradeException {
 
     private final DatabaseType databaseType;
     private final String operation;
 
     public DatabaseException(String message) {
-        super(message);
+        super(message, "Database", null, false);
         this.databaseType = null;
         this.operation = null;
     }
 
     public DatabaseException(String message, Throwable cause) {
-        super(message, cause);
+        super(message, "Database", null, false, cause);
         this.databaseType = null;
         this.operation = null;
     }
 
     public DatabaseException(String message, DatabaseType databaseType, String operation) {
-        super(message);
+        super(message, "Database", operation, false);
         this.databaseType = databaseType;
         this.operation = operation;
     }
 
     public DatabaseException(String message, DatabaseType databaseType, String operation, Throwable cause) {
-        super(message, cause);
+        super(message, "Database", operation, false, cause);
         this.databaseType = databaseType;
         this.operation = operation;
     }

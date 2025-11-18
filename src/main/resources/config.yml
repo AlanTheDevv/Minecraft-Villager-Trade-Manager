@@ -22,13 +22,106 @@ database:
   # PostgreSQL Configuration (when type: "postgresql")
   # Direct JDBC connection to PostgreSQL databases
   postgresql:
-    connectionString: "postgresql://localhost:5432/villager_trades"
+    host: "localhost"
+    port: 5432
+    database: "villager_trades"
+    username: "your_username"
+    password: "your_password"
 
-# General settings
-settings:
+  # Connection Pool Configuration (HikariCP)
+  # These settings apply to all database types
+  connection_pool:
+    # Maximum number of connections in the pool
+    maximum_pool_size: 10
+
+    # Minimum number of idle connections
+    minimum_idle: 2
+
+    # Connection timeout in milliseconds
+    connection_timeout: 30000
+
+    # Idle timeout in milliseconds
+    idle_timeout: 600000
+
+    # Maximum lifetime of a connection in milliseconds
+    max_lifetime: 1800000
+
+    # Pool name for identification
+    pool_name: "VillagerTradeManagerPool"
+
+# GUI-Friendly Settings Categories
+# Organized into logical groups for easier management
+
+# Core System Settings
+core:
   # Enable/disable villager trade management
   trade_management_enabled: true
 
+  # Plugin operation mode
+  operation_mode: "normal"  # normal, maintenance, debug
+
+# Profession Trade Toggles
+# Enable/disable trades for specific villager professions
+professions:
+  # Combat & Defense Professions
+  armorer:
+    enabled: true
+    description: "Armorer trades (armor, tools, weapons)"
+
+  weaponsmith:
+    enabled: true
+    description: "Weaponsmith trades (swords, axes)"
+
+  toolsmith:
+    enabled: true
+    description: "Toolsmith trades (pickaxes, shovels, axes)"
+
+  # Crafting & Building Professions
+  mason:
+    enabled: true
+    description: "Mason trades (stone, bricks, quartz)"
+
+  librarian:
+    enabled: true
+    description: "Librarian trades (books, enchanted books)"
+
+  cartographer:
+    enabled: true
+    description: "Cartographer trades (maps, banners)"
+
+  # Food & Agriculture Professions
+  farmer:
+    enabled: true
+    description: "Farmer trades (crops, food items)"
+
+  butcher:
+    enabled: true
+    description: "Butcher trades (meat, cooked food)"
+
+  fisherman:
+    enabled: true
+    description: "Fisherman trades (fish, fishing gear)"
+
+  fletcher:
+    enabled: true
+    description: "Fletcher trades (bows, arrows, crossbows)"
+
+  # Material & Leather Professions
+  leatherworker:
+    enabled: true
+    description: "Leatherworker trades (leather armor, saddles)"
+
+  shepherd:
+    enabled: true
+    description: "Shepherd trades (wool, beds, carpets)"
+
+  # Magic & Special Professions
+  cleric:
+    enabled: true
+    description: "Cleric trades (potions, redstone, gold)"
+
+# Restock & Economy Settings
+economy:
   # Custom restock system settings
   custom_restock_enabled: false
   restock_interval_minutes: 30
@@ -38,6 +131,15 @@ settings:
   # Instant restock feature (new in v10.1)
   instant_restock_enabled: false
 
+  # Stock Management System (V13 feature)
+  stock_management_enabled: false
+  default_max_stock: 10
+  stock_restock_interval_minutes: 60
+  job_site_validation_enabled: true
+  automatic_restocking_enabled: true
+
+# Item Control Settings
+items:
   # Item Banning System (V11 feature)
   # Items that are banned from appearing in any villager trades
   banned_items:
@@ -47,18 +149,33 @@ settings:
     - "enchanted_golden_apple"  # Example: Ban enchanted golden apples
     # Add more banned items here as needed
 
+  # Item filtering settings
+  allow_enchanted_items: true
+  allow_rare_items: true
+  filter_custom_items: false
+
 # Performance settings (for advanced users)
 performance:
+  # Enable performance monitoring and metrics reporting
+  monitoring_enabled: true
+
   # Villager trade monitor update frequency in ticks (20 = 1 second)
   # Lower values = more frequent checks = higher CPU usage
-  trade_monitor_frequency: 60
+  trade_monitor_frequency: 120
 
   # Villager proximity scanning radius (blocks)
   # Higher values = scan more villagers = higher CPU usage
   villager_scan_radius: 32
 
+  # Stock restock monitoring frequency in ticks (20 = 1 second)
+  # Lower values = more frequent restocking checks = higher CPU usage
+  stock_restock_frequency: 600
+
 # Logging settings (for debugging)
 logging:
+  # Overall logging level: ERROR, WARN, INFO, DEBUG
+  level: "INFO"
+
   # Enable detailed database operation logging
   debug_database: false
 
@@ -67,6 +184,12 @@ logging:
 
   # Log villager restock operations
   debug_restock: false
+
+  # Enable performance metrics logging (only effective when level is DEBUG or higher)
+  performance_metrics: false
+
+  # Enable verbose startup logging
+  startup_verbose: false
 
 # Backup settings
 backup:
@@ -523,11 +646,267 @@ pricing:
       # Master (21-25)
       emerald_13_netherite_sword_1: 15  # Emeralds -> Netherite Sword
 
-# Advanced settings (don't modify unless you know what you're doing)
-advanced:
-  # Database connection pool size
-  db_thread_pool_size: 2
+# Advanced Features Settings
+advanced_features:
+  # Dynamic Trade Detection Settings (V11 feature)
+  dynamic_trades:
+    # Enable dynamic trade detection for discovering new trades
+    enabled: true
 
+    # Maximum age for dynamic trade data in days
+    max_data_age_days: 30
+
+    # Minimum trade usage count before considering for banning
+    min_usage_count: 5
+
+    # Enable automatic cleanup of old dynamic trade data
+    auto_cleanup: true
+
+    # Cleanup interval in hours
+    cleanup_interval_hours: 24
+
+    # Trade completion tracking settings
+    completion_tracking:
+      # Enable tracking of completed trades for analysis
+      enabled: true
+
+      # Maximum completion records to keep per villager
+      max_completions_per_villager: 100
+
+      # Time window for completion tracking in minutes
+      tracking_window_minutes: 60
+
+  # Villager Level Progression System (V12 feature)
+  level_progression:
+    # Enable villager level progression system
+    enabled: true
+
+    # XP requirements for each level (cumulative)
+    xp_requirements:
+      level_1: 0      # Novice
+      level_2: 100    # Apprentice
+      level_3: 250    # Journeyman
+      level_4: 500    # Expert
+      level_5: 1000   # Master
+
+    # XP rewards for completed trades by tier
+    xp_rewards:
+      tier_1: 5      # Novice trades
+      tier_2: 10     # Apprentice trades
+      tier_3: 15     # Journeyman trades
+      tier_4: 20     # Expert trades
+      tier_5: 25     # Master trades
+
+    # Trade availability settings
+    trade_availability:
+      # Hide trades that require higher levels than villager's current level
+      hide_unavailable_trades: true
+
+      # Show level requirements in trade tooltips (requires client mod)
+      show_level_requirements: false
+
+    # Level progression bonuses
+    bonuses:
+      # XP multiplier for trades (1.0 = normal, 2.0 = double XP)
+      xp_multiplier: 1.0
+
+      # Bonus XP for rare trades
+      rare_trade_bonus: 2
+
+      # Bonus XP for first completion of a trade type
+      first_completion_bonus: 5
+
+    # Level up effects
+    level_up:
+      # Play sound effect when villager levels up
+      sound_effect: true
+
+      # Show particles when villager levels up
+      particles: true
+
+      # Broadcast level up messages to nearby players
+      broadcast_nearby: false
+
+      # Broadcast radius for level up messages (blocks)
+      broadcast_radius: 32
+
+  # Price Dynamics System (V14 feature)
+  price_dynamics:
+    # Enable dynamic pricing system
+    enabled: true
+
+    # Reputation-based pricing (affects trade prices based on player reputation)
+    reputation_pricing: true
+
+    # Hero of the Village discount (50% off when player has Hero effect)
+    hero_discount: true
+
+    # Demand-based pricing (prices increase with trade popularity)
+    demand_pricing: true
+
+    # Demand tracking settings
+    demand_tracking:
+      # Time window for demand calculation in minutes
+      window_minutes: 60
+
+      # Low demand threshold (trades below this get discount)
+      low_threshold: 1
+
+      # High demand threshold (trades above this get markup)
+      high_threshold: 5
+
+      # Very high demand threshold (trades above this get large markup)
+      very_high_threshold: 10
+
+      # Price multipliers for different demand levels
+      multipliers:
+        low_demand: 0.9      # 10% discount
+        normal_demand: 1.0   # Normal price
+        high_demand: 1.15    # 15% markup
+        very_high_demand: 1.3  # 30% markup
+
+    # Reputation tier multipliers (affect pricing based on player reputation)
+    reputation_tiers:
+      heroic: 0.7    # 30% discount for heroic players
+      trusted: 0.8   # 20% discount for trusted players
+      friendly: 0.9  # 10% discount for friendly players
+      neutral: 1.0   # Normal price for neutral players
+      suspicious: 1.2  # 20% markup for suspicious players
+      hostile: 1.5    # 50% markup for hostile players
+
+    # Reputation score thresholds
+    reputation_thresholds:
+      heroic_min: 500
+      trusted_min: 200
+      friendly_min: 50
+      neutral_min: -50
+      suspicious_min: -200
+      hostile_max: -201  # Below this threshold
+
+  # Wandering Trader Management System (V15 feature)
+  wandering_traders:
+    # Enable wandering trader management features
+    enabled: true
+
+    # Enable special trade registry for wandering traders
+    enable_special_trades: true
+
+    # Enable llama companion tracking
+    track_llama_companions: true
+
+    # Maximum llamas that can be companions to a single trader
+    max_llamas_per_trader: 2
+
+    # Special trade settings
+    special_trades:
+      # Enable rare trades (higher rarity values)
+      enable_rare_trades: true
+
+      # Maximum special trades per wandering trader
+      max_special_trades_per_trader: 4
+
+      # Trade rarity distribution (weights for random selection)
+      rarity_weights:
+        common: 40      # 40% chance
+        uncommon: 30    # 30% chance
+        rare: 20        # 20% chance
+        epic: 8         # 8% chance
+        legendary: 2    # 2% chance
+
+    # Llama companion settings
+    llama_companions:
+      # Enable enhanced llama spawning
+      enhanced_spawning: true
+
+      # Llama decoration settings
+      allow_decorated_llamas: true
+
+      # Maximum distance for companion detection
+      companion_detection_range: 10
+
+    # Notification settings
+    notifications:
+      # Warning radius in blocks
+      warning_radius: 64
+
+      # Enable trader spawn announcements
+      spawn_announcements: false
+
+      # Announcement radius in blocks
+      announcement_radius: 32
+
+  # Trade Enhancement System (V16 feature)
+  trade_enhancements:
+    # Enable advanced trade enhancement features
+    enabled: true
+
+    # Prerequisites system - requirements that must be met before trades become available
+    prerequisites:
+      enabled: true
+
+    # Randomization system - dynamic trade availability and pricing
+    randomization:
+      enabled: true
+      availability_factor: 0.15  # 15% chance of random unavailability
+      price_factor: 0.20         # ±20% price variation
+      max_random_trades: 2       # Max additional random trades per villager
+
+    # Discovery mechanics - progressive reveals and hints
+    discovery:
+      enabled: true
+      hints_per_trade: 3         # Number of hints needed to fully discover a trade
+      reveal_chance: 0.25        # Chance to provide a hint on trade interaction
+      hint_cooldown_minutes: 30  # Minimum time between hints
+
+    # Trade chains - sequential unlocks where completing one trade unlocks another
+    chains:
+      enabled: true
+      max_depth: 5               # Maximum chain length
+      allow_circular: false      # Prevent circular dependencies
+
+    # World-based variations - biome, dimension, and location-specific trade modifiers
+    world_variations:
+      enabled: true
+
+      # Default biome modifiers (trade price multipliers)
+      biome_modifiers:
+        desert: 1.2              # Desert trades are more expensive
+        savanna: 0.9             # Savanna trades are cheaper
+        taiga: 1.1               # Taiga trades slightly more expensive
+        snowy_tundra: 1.3        # Cold biomes more expensive
+        mushroom_fields: 0.7     # Mushroom biomes cheaper
+
+      # Default dimension modifiers
+      dimension_modifiers:
+        normal: 1.0              # Overworld normal pricing
+        nether: 1.5              # Nether trades more expensive
+        the_end: 2.0             # End trades very expensive
+
+    # Progressive unlocking system - experience, achievements, and relationship-based unlocks
+    progressive_unlocking:
+      enabled: true
+
+      # Experience-based unlock criteria
+      experience_unlocks:
+        # Minimum experience levels required for certain trades
+        diamond_tools: 15        # Require level 15+ for diamond tool trades
+        enchanted_books: 20      # Require level 20+ for enchanted book trades
+        netherite_items: 30      # Require level 30+ for netherite trades
+
+      # Achievement-based unlock criteria
+      achievement_unlocks:
+        # Achievement names that unlock certain trade categories
+        - "minecraft:story/mine_diamond"  # Diamond mining achievement
+        - "minecraft:nether/find_fortress"  # Nether fortress exploration
+
+      # Reputation-based unlock criteria
+      reputation_unlocks:
+        # Minimum reputation scores required
+        rare_trades: 500         # High reputation for rare trades
+        special_offers: 1000     # Very high reputation for special offers
+
+# System Configuration
+system:
   # Async operation timeout in seconds
   async_timeout_seconds: 30
 
@@ -535,6 +914,11 @@ advanced:
   folia_optimizations: true
   paper_optimizations: true
   spigot_compatibility_mode: false
+
+  # Configuration management
+  config_backup_enabled: true
+  config_backup_interval_hours: 24
+  max_config_backups: 10
 
 # V11 Enterprise Features: Metrics & Monitoring
 metrics:
@@ -556,3 +940,232 @@ metrics:
 
     # Enable detailed health logging
     detailed_logging: false
+
+# Villager Level Progression System (V12 feature)
+level_progression:
+ # Enable villager level progression system
+ enabled: true
+
+ # XP requirements for each level (cumulative)
+ xp_requirements:
+   level_1: 0      # Novice
+   level_2: 100    # Apprentice
+   level_3: 250    # Journeyman
+   level_4: 500    # Expert
+   level_5: 1000   # Master
+
+ # XP rewards for completed trades by tier
+ xp_rewards:
+   tier_1: 5      # Novice trades
+   tier_2: 10     # Apprentice trades
+   tier_3: 15     # Journeyman trades
+   tier_4: 20     # Expert trades
+   tier_5: 25     # Master trades
+
+ # Trade availability settings
+ trade_availability:
+   # Hide trades that require higher levels than villager's current level
+   hide_unavailable_trades: true
+
+   # Show level requirements in trade tooltips (requires client mod)
+   show_level_requirements: false
+
+ # Level progression bonuses
+ bonuses:
+   # XP multiplier for trades (1.0 = normal, 2.0 = double XP)
+   xp_multiplier: 1.0
+
+   # Bonus XP for rare trades
+   rare_trade_bonus: 2
+
+   # Bonus XP for first completion of a trade type
+   first_completion_bonus: 5
+
+ # Level up effects
+ level_up:
+   # Play sound effect when villager levels up
+   sound_effect: true
+
+   # Show particles when villager levels up
+   particles: true
+
+   # Broadcast level up messages to nearby players
+   broadcast_nearby: false
+
+   # Broadcast radius for level up messages (blocks)
+   broadcast_radius: 32
+
+# Price Dynamics System (V14 feature)
+price_dynamics:
+ # Enable dynamic pricing system
+ enabled: true
+
+ # Reputation-based pricing (affects trade prices based on player reputation)
+ reputation_pricing: true
+
+ # Hero of the Village discount (50% off when player has Hero effect)
+ hero_discount: true
+
+ # Demand-based pricing (prices increase with trade popularity)
+ demand_pricing: true
+
+ # Demand tracking settings
+ demand_tracking:
+   # Time window for demand calculation in minutes
+   window_minutes: 60
+
+   # Low demand threshold (trades below this get discount)
+   low_threshold: 1
+
+   # High demand threshold (trades above this get markup)
+   high_threshold: 5
+
+   # Very high demand threshold (trades above this get large markup)
+   very_high_threshold: 10
+
+   # Price multipliers for different demand levels
+   multipliers:
+     low_demand: 0.9      # 10% discount
+     normal_demand: 1.0   # Normal price
+     high_demand: 1.15    # 15% markup
+     very_high_demand: 1.3  # 30% markup
+
+ # Reputation tier multipliers (affect pricing based on player reputation)
+ reputation_tiers:
+   heroic: 0.7    # 30% discount for heroic players
+   trusted: 0.8   # 20% discount for trusted players
+   friendly: 0.9  # 10% discount for friendly players
+   neutral: 1.0   # Normal price for neutral players
+   suspicious: 1.2  # 20% markup for suspicious players
+   hostile: 1.5   # 50% markup for hostile players
+
+ # Reputation score thresholds
+ reputation_thresholds:
+   heroic_min: 500
+   trusted_min: 200
+   friendly_min: 50
+   neutral_min: -50
+   suspicious_min: -200
+   hostile_max: -201  # Below this threshold
+
+# Wandering Trader Management System (V15 feature)
+wandering_traders:
+ # Enable wandering trader management features
+ enabled: true
+
+ # Enable special trade registry for wandering traders
+ enable_special_trades: true
+
+ # Enable llama companion tracking
+ track_llama_companions: true
+
+ # Maximum llamas that can be companions to a single trader
+ max_llamas_per_trader: 2
+
+ # Special trade settings
+ special_trades:
+   # Enable rare trades (higher rarity values)
+   enable_rare_trades: true
+
+   # Maximum special trades per wandering trader
+   max_special_trades_per_trader: 4
+
+   # Trade rarity distribution (weights for random selection)
+   rarity_weights:
+     common: 40      # 40% chance
+     uncommon: 30    # 30% chance
+     rare: 20        # 20% chance
+     epic: 8         # 8% chance
+     legendary: 2    # 2% chance
+
+ # Llama companion settings
+ llama_companions:
+   # Enable enhanced llama spawning
+   enhanced_spawning: true
+
+   # Llama decoration settings
+   allow_decorated_llamas: true
+
+   # Maximum distance for companion detection
+   companion_detection_range: 10
+
+ # Notification settings
+ notifications:
+   # Warning radius in blocks
+   warning_radius: 64
+
+   # Enable trader spawn announcements
+   spawn_announcements: false
+
+   # Announcement radius in blocks
+   announcement_radius: 32
+
+# Trade Enhancement System (V16 feature)
+trade_enhancements:
+ # Enable advanced trade enhancement features
+ enabled: true
+
+ # Prerequisites system - requirements that must be met before trades become available
+ prerequisites:
+   enabled: true
+
+ # Randomization system - dynamic trade availability and pricing
+ randomization:
+   enabled: true
+   availability_factor: 0.15  # 15% chance of random unavailability
+   price_factor: 0.20         # ±20% price variation
+   max_random_trades: 2       # Max additional random trades per villager
+
+ # Discovery mechanics - progressive reveals and hints
+ discovery:
+   enabled: true
+   hints_per_trade: 3         # Number of hints needed to fully discover a trade
+   reveal_chance: 0.25        # Chance to provide a hint on trade interaction
+   hint_cooldown_minutes: 30  # Minimum time between hints
+
+ # Trade chains - sequential unlocks where completing one trade unlocks another
+ chains:
+   enabled: true
+   max_depth: 5               # Maximum chain length
+   allow_circular: false      # Prevent circular dependencies
+
+ # World-based variations - biome, dimension, and location-specific trade modifiers
+ world_variations:
+   enabled: true
+
+   # Default biome modifiers (trade price multipliers)
+   biome_modifiers:
+     desert: 1.2              # Desert trades are more expensive
+     savanna: 0.9             # Savanna trades are cheaper
+     taiga: 1.1               # Taiga trades slightly more expensive
+     snowy_tundra: 1.3        # Cold biomes more expensive
+     mushroom_fields: 0.7     # Mushroom biomes cheaper
+
+   # Default dimension modifiers
+   dimension_modifiers:
+     normal: 1.0              # Overworld normal pricing
+     nether: 1.5              # Nether trades more expensive
+     the_end: 2.0             # End trades very expensive
+
+ # Progressive unlocking system - experience, achievements, and relationship-based unlocks
+ progressive_unlocking:
+   enabled: true
+
+   # Experience-based unlock criteria
+   experience_unlocks:
+     # Minimum experience levels required for certain trades
+     diamond_tools: 15        # Require level 15+ for diamond tool trades
+     enchanted_books: 20      # Require level 20+ for enchanted book trades
+     netherite_items: 30      # Require level 30+ for netherite trades
+
+   # Achievement-based unlock criteria
+   achievement_unlocks:
+     # Achievement names that unlock certain trade categories
+     - "minecraft:story/mine_diamond"  # Diamond mining achievement
+     - "minecraft:nether/find_fortress"  # Nether fortress exploration
+
+   # Reputation-based unlock criteria
+   reputation_unlocks:
+     # Minimum reputation scores required
+     rare_trades: 500         # High reputation for rare trades
+     special_offers: 1000     # Very high reputation for special offers

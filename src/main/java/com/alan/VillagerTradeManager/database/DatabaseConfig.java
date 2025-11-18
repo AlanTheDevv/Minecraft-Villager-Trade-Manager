@@ -9,6 +9,7 @@ public class DatabaseConfig {
     private final SQLiteConfig sqliteConfig;
     private final SupabaseConfig supabaseConfig;
     private final PostgreSQLConfig postgresqlConfig;
+    private final ConnectionPoolConfig connectionPoolConfig;
 
     public DatabaseConfig(ConfigurationSection config) throws DatabaseException {
         String typeString = config.getString("type", "sqlite").toLowerCase();
@@ -18,6 +19,8 @@ public class DatabaseConfig {
             throw new DatabaseException("Invalid database type: " + typeString +
                 ". Supported types: sqlite, supabase, postgresql");
         }
+        this.connectionPoolConfig = new ConnectionPoolConfig(config.getConfigurationSection("connection_pool"));
+
         switch (type) {
             case SQLITE:
                 this.sqliteConfig = new SQLiteConfig(config.getConfigurationSection("sqlite"));
@@ -55,8 +58,16 @@ public class DatabaseConfig {
         return postgresqlConfig;
     }
 
+    public ConnectionPoolConfig getConnectionPoolConfig() {
+        return connectionPoolConfig;
+    }
+
     
     public void validate() throws DatabaseException {
+        if (connectionPoolConfig != null) {
+            connectionPoolConfig.validate();
+        }
+
         switch (type) {
             case SQLITE:
                 if (sqliteConfig != null) {
@@ -206,6 +217,62 @@ public class DatabaseConfig {
             }
             if (password == null) {
                 throw new DatabaseException("PostgreSQL password is required");
+            }
+        }
+    }
+
+    public static class ConnectionPoolConfig {
+        private final int maximumPoolSize;
+        private final int minimumIdle;
+        private final long connectionTimeout;
+        private final long idleTimeout;
+        private final long maxLifetime;
+        private final String poolName;
+
+        public ConnectionPoolConfig(ConfigurationSection config) {
+            if (config == null) {
+                // Default values
+                this.maximumPoolSize = 10;
+                this.minimumIdle = 2;
+                this.connectionTimeout = 30000;
+                this.idleTimeout = 600000;
+                this.maxLifetime = 1800000;
+                this.poolName = "VillagerTradeManagerPool";
+            } else {
+                this.maximumPoolSize = config.getInt("maximum_pool_size", 10);
+                this.minimumIdle = config.getInt("minimum_idle", 2);
+                this.connectionTimeout = config.getLong("connection_timeout", 30000);
+                this.idleTimeout = config.getLong("idle_timeout", 600000);
+                this.maxLifetime = config.getLong("max_lifetime", 1800000);
+                this.poolName = config.getString("pool_name", "VillagerTradeManagerPool");
+            }
+        }
+
+        public int getMaximumPoolSize() { return maximumPoolSize; }
+        public int getMinimumIdle() { return minimumIdle; }
+        public long getConnectionTimeout() { return connectionTimeout; }
+        public long getIdleTimeout() { return idleTimeout; }
+        public long getMaxLifetime() { return maxLifetime; }
+        public String getPoolName() { return poolName; }
+
+        public void validate() throws DatabaseException {
+            if (maximumPoolSize <= 0) {
+                throw new DatabaseException("Maximum pool size must be positive");
+            }
+            if (minimumIdle < 0) {
+                throw new DatabaseException("Minimum idle cannot be negative");
+            }
+            if (minimumIdle > maximumPoolSize) {
+                throw new DatabaseException("Minimum idle cannot be greater than maximum pool size");
+            }
+            if (connectionTimeout <= 0) {
+                throw new DatabaseException("Connection timeout must be positive");
+            }
+            if (idleTimeout <= 0) {
+                throw new DatabaseException("Idle timeout must be positive");
+            }
+            if (maxLifetime <= 0) {
+                throw new DatabaseException("Max lifetime must be positive");
             }
         }
     }

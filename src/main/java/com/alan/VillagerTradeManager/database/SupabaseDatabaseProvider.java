@@ -2,6 +2,7 @@ package com.alan.VillagerTradeManager.database;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.alan.VillagerTradeManager.exception.DatabaseException;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -83,14 +84,13 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
         return supabaseClient.select(table, filters)
                 .thenApply(response -> {
                     if (!response.isSuccessful()) {
-                        throw new RuntimeException(new QueryException("Query failed with status: " + response.getStatusCode(),
-                            DatabaseType.SUPABASE, "executeQuery"));
+                        throw new RuntimeException(new DatabaseException("Query failed with status: " + response.getStatusCode(), "executeQuery"));
                     }
                     try {
                         JsonNode jsonNode = objectMapper.readTree(response.getBody());
                         return new SupabaseResultSet(jsonNode);
                     } catch (Exception e) {
-                        throw new RuntimeException(new QueryException("Failed to parse response", DatabaseType.SUPABASE, "executeQuery", e));
+                        throw new RuntimeException(new DatabaseException("Failed to parse response", "executeQuery", e));
                     }
                 });
     }
@@ -100,10 +100,9 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
         return supabaseClient.insert(table, data)
                 .thenApply(response -> {
                     if (!response.isSuccessful()) {
-                        throw new RuntimeException(new QueryException("Insert failed with status: " + response.getStatusCode(),
-                            DatabaseType.SUPABASE, "executeInsert"));
+                        throw new RuntimeException(new DatabaseException("Insert failed with status: " + response.getStatusCode(), "executeInsert"));
                     }
-                    return 1; 
+                    return 1;
                 });
     }
 
@@ -112,14 +111,13 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
         return supabaseClient.update(table, data, filters)
                 .thenApply(response -> {
                     if (!response.isSuccessful()) {
-                        throw new RuntimeException(new QueryException("Update failed with status: " + response.getStatusCode(),
-                            DatabaseType.SUPABASE, "executeUpdate"));
+                        throw new RuntimeException(new DatabaseException("Update failed with status: " + response.getStatusCode(), "executeUpdate"));
                     }
                     try {
                         JsonNode jsonNode = objectMapper.readTree(response.getBody());
-                        return jsonNode.size(); 
+                        return jsonNode.size();
                     } catch (Exception e) {
-                        return 1; 
+                        return 1;
                     }
                 });
     }
@@ -129,10 +127,9 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
         return supabaseClient.delete(table, filters)
                 .thenApply(response -> {
                     if (!response.isSuccessful()) {
-                        throw new RuntimeException(new QueryException("Delete failed with status: " + response.getStatusCode(),
-                            DatabaseType.SUPABASE, "executeDelete"));
+                        throw new RuntimeException(new DatabaseException("Delete failed with status: " + response.getStatusCode(), "executeDelete"));
                     }
-                    return 1; 
+                    return 1;
                 });
     }
 

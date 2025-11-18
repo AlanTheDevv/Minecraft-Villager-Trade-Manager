@@ -1,12 +1,12 @@
 package com.alan.VillagerTradeManager.database;
 
 import com.alan.VillagerTradeManager.exception.DatabaseException;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.locks.ReentrantLock;
 
 public class PostgreSQLDatabaseProvider implements DatabaseProvider {
     static {
@@ -20,13 +20,35 @@ public class PostgreSQLDatabaseProvider implements DatabaseProvider {
     private final String connectionString;
     private final String username;
     private final String password;
-    private volatile Connection connection;
-    private final ReentrantLock connectionLock = new ReentrantLock();
+    private HikariDataSource dataSource;
 
-    public PostgreSQLDatabaseProvider(DatabaseConfig.PostgreSQLConfig config) {
-        this.connectionString = config.getConnectionString();
-        this.username = config.getUsername();
-        this.password = config.getPassword();
+    public PostgreSQLDatabaseProvider(DatabaseConfig config) {
+        DatabaseConfig.PostgreSQLConfig pgConfig = config.getPostgreSQLConfig();
+        this.connectionString = pgConfig.getConnectionString();
+        this.username = pgConfig.getUsername();
+        this.password = pgConfig.getPassword();
+        initializeDataSource(config.getConnectionPoolConfig());
+    }
+
+    private void initializeDataSource(DatabaseConfig.ConnectionPoolConfig poolConfig) {
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(connectionString);
+        config.setUsername(username);
+        config.setPassword(password);
+        config.setDriverClassName("org.postgresql.Driver");
+        config.setMaximumPoolSize(poolConfig.getMaximumPoolSize());
+        config.setMinimumIdle(poolConfig.getMinimumIdle());
+        config.setConnectionTimeout(poolConfig.getConnectionTimeout());
+        config.setIdleTimeout(poolConfig.getIdleTimeout());
+        config.setMaxLifetime(poolConfig.getMaxLifetime());
+        config.setConnectionTestQuery("SELECT 1");
+        config.setPoolName(poolConfig.getPoolName() + "_PostgreSQL");
+
+        // PostgreSQL-specific settings
+        config.addDataSourceProperty("statement_timeout", "30000");
+        config.addDataSourceProperty("idle_in_transaction_session_timeout", "30000");
+
+        this.dataSource = new HikariDataSource(config);
     }
 
     @Override
@@ -36,69 +58,24 @@ public class PostgreSQLDatabaseProvider implements DatabaseProvider {
 
     @Override
     public CompletableFuture<Connection> getConnection() {
-        return CompletableFuture.supplyAsync(this::createConnection);
-    }
-
-    private Connection createConnection() {
-        connectionLock.lock();
-        try {
-            if (connection != null && isConnectionValid(connection)) {
-                return connection;
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return dataSource.getConnection();
+            } catch (SQLException e) {
+                throw new RuntimeException("Failed to get PostgreSQL connection from pool", e);
             }
-            closeConnection();
-            connection = DriverManager.getConnection(connectionString, username, password);
-            configureConnection(connection);
-            return connection;
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to create PostgreSQL connection", e);
-        } finally {
-            connectionLock.unlock();
-        }
-    }
-
-    private boolean isConnectionValid(Connection conn) {
-        try {
-            return conn != null && !conn.isClosed() && conn.isValid(5);
-        } catch (SQLException e) {
-            return false;
-        }
-    }
-
-    private void configureConnection(Connection conn) throws SQLException {
-        conn.setAutoCommit(true);
-        try (var stmt = conn.createStatement()) {
-            stmt.execute("SET statement_timeout = '30000'");
-            stmt.execute("SET idle_in_transaction_session_timeout = '30000'");
-        }
+        });
     }
 
     @Override
     public boolean isConnected() {
-        connectionLock.lock();
-        try {
-            return isConnectionValid(connection);
-        } finally {
-            connectionLock.unlock();
-        }
+        return dataSource != null && !dataSource.isClosed();
     }
 
     @Override
     public void close() {
-        connectionLock.lock();
-        try {
-            closeConnection();
-        } finally {
-            connectionLock.unlock();
-        }
-    }
-
-    private void closeConnection() {
-        if (connection != null) {
-            try {
-                connection.close();
-            } catch (SQLException e) {
-            }
-            connection = null;
+        if (dataSource != null && !dataSource.isClosed()) {
+            dataSource.close();
         }
     }
 
@@ -109,7 +86,13 @@ public class PostgreSQLDatabaseProvider implements DatabaseProvider {
 
     @Override
     public CompletableFuture<Boolean> testConnection() {
-        return getConnection().thenApply(this::isConnectionValid).exceptionally(t -> false);
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = dataSource.getConnection()) {
+                return conn.isValid(5);
+            } catch (SQLException e) {
+                return false;
+            }
+        });
     }
 
     @Override

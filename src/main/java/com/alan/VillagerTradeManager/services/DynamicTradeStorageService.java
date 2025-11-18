@@ -1,7 +1,6 @@
 package com.alan.VillagerTradeManager.services;
 
 import com.alan.VillagerTradeManager.VillagerTradeManager;
-import com.alan.VillagerTradeManager.database.AsyncDatabaseExecutor;
 import com.alan.VillagerTradeManager.database.DatabaseProvider;
 import com.alan.VillagerTradeManager.exception.DatabaseException;
 import org.bukkit.inventory.ItemStack;
@@ -11,31 +10,25 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
-
 public class DynamicTradeStorageService {
 
     private final VillagerTradeManager plugin;
     private final DatabaseProvider databaseProvider;
-    private final AsyncDatabaseExecutor asyncExecutor;
+    private final DatabaseService databaseService;
 
-    public DynamicTradeStorageService(VillagerTradeManager plugin, DatabaseProvider databaseProvider, AsyncDatabaseExecutor asyncExecutor) {
+    public DynamicTradeStorageService(VillagerTradeManager plugin, DatabaseProvider databaseProvider, DatabaseService databaseService) {
         this.plugin = plugin;
         this.databaseProvider = databaseProvider;
-        this.asyncExecutor = asyncExecutor;
+        this.databaseService = databaseService;
     }
 
-    
     public CompletableFuture<Void> storeDetectedTrade(DynamicTradeDetector.DetectedTrade detectedTrade) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                String sql = "INSERT OR REPLACE INTO dynamic_trades " +
+                databaseService.executeUpdate("INSERT OR REPLACE INTO dynamic_trades " +
                         "(trade_id, profession, level, input_item, input_amount, output_item, output_amount, " +
                         "simple_name, detected_at, last_seen, custom_price) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)", pstmt -> {
                     pstmt.setString(1, detectedTrade.getTradeId());
                     pstmt.setString(2, detectedTrade.getProfession());
                     pstmt.setInt(3, detectedTrade.getLevel());
@@ -45,365 +38,239 @@ public class DynamicTradeStorageService {
                     pstmt.setInt(7, detectedTrade.getResult().getAmount());
                     pstmt.setString(8, detectedTrade.getSimpleName());
 
-                    
                     Integer customPrice = getCustomPriceForTrade(detectedTrade.getTradeId());
                     if (customPrice != null) {
                         pstmt.setInt(9, customPrice);
                     } else {
                         pstmt.setNull(9, Types.INTEGER);
                     }
+                }, "storeDetectedTrade");
 
-                    pstmt.executeUpdate();
-
-                    if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
-                        plugin.getLogger().fine("Stored dynamic trade: " + detectedTrade.getTradeId());
-                    }
-
-                    future.complete(null);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to store detected trade: " + detectedTrade.getTradeId() + " - " + e.getMessage());
-                    future.completeExceptionally(e);
+                if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
+                    plugin.getLogger().fine("Stored dynamic trade: " + detectedTrade.getTradeId());
                 }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
-            }
-        });
-        return future;
-    }
 
+                return null;
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
+            }
+        }, "storeDetectedTrade");
+    }
     
     public CompletableFuture<Void> storeDetectedTradesBatch(List<DynamicTradeDetector.DetectedTrade> detectedTrades) {
         if (detectedTrades.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
 
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                String sql = "INSERT OR REPLACE INTO dynamic_trades " +
-                        "(trade_id, profession, level, input_item, input_amount, output_item, output_amount, " +
-                        "simple_name, detected_at, last_seen, custom_price) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)";
+                databaseService.executeInTransaction(conn -> {
+                    String sql = "INSERT OR REPLACE INTO dynamic_trades " +
+                            "(trade_id, profession, level, input_item, input_amount, output_item, output_amount, " +
+                            "simple_name, detected_at, last_seen, custom_price) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?)";
 
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                    
-                    boolean originalAutoCommit = conn.getAutoCommit();
-                    conn.setAutoCommit(false);
+                    try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                        int batchSize = 0;
+                        final int MAX_BATCH_SIZE = 50;
 
-                    int batchSize = 0;
-                    final int MAX_BATCH_SIZE = 50; 
+                        for (DynamicTradeDetector.DetectedTrade detectedTrade : detectedTrades) {
+                            pstmt.setString(1, detectedTrade.getTradeId());
+                            pstmt.setString(2, detectedTrade.getProfession());
+                            pstmt.setInt(3, detectedTrade.getLevel());
+                            pstmt.setString(4, itemToStorageString(detectedTrade.getIngredients().get(0)));
+                            pstmt.setInt(5, detectedTrade.getIngredients().get(0).getAmount());
+                            pstmt.setString(6, itemToStorageString(detectedTrade.getResult()));
+                            pstmt.setInt(7, detectedTrade.getResult().getAmount());
+                            pstmt.setString(8, detectedTrade.getSimpleName());
 
-                    for (DynamicTradeDetector.DetectedTrade detectedTrade : detectedTrades) {
-                        pstmt.setString(1, detectedTrade.getTradeId());
-                        pstmt.setString(2, detectedTrade.getProfession());
-                        pstmt.setInt(3, detectedTrade.getLevel());
-                        pstmt.setString(4, itemToStorageString(detectedTrade.getIngredients().get(0)));
-                        pstmt.setInt(5, detectedTrade.getIngredients().get(0).getAmount());
-                        pstmt.setString(6, itemToStorageString(detectedTrade.getResult()));
-                        pstmt.setInt(7, detectedTrade.getResult().getAmount());
-                        pstmt.setString(8, detectedTrade.getSimpleName());
+                            Integer customPrice = getCustomPriceForTrade(detectedTrade.getTradeId());
+                            if (customPrice != null) {
+                                pstmt.setInt(9, customPrice);
+                            } else {
+                                pstmt.setNull(9, Types.INTEGER);
+                            }
 
-                        
-                        Integer customPrice = getCustomPriceForTrade(detectedTrade.getTradeId());
-                        if (customPrice != null) {
-                            pstmt.setInt(9, customPrice);
-                        } else {
-                            pstmt.setNull(9, Types.INTEGER);
+                            pstmt.addBatch();
+                            batchSize++;
+
+                            if (batchSize >= MAX_BATCH_SIZE) {
+                                pstmt.executeBatch();
+                                batchSize = 0;
+                            }
                         }
 
-                        pstmt.addBatch();
-                        batchSize++;
-
-                        
-                        if (batchSize >= MAX_BATCH_SIZE) {
+                        if (batchSize > 0) {
                             pstmt.executeBatch();
-                            batchSize = 0;
+                        }
+
+                        if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
+                            plugin.getLogger().fine("Batch stored " + detectedTrades.size() + " dynamic trades");
                         }
                     }
-
-                    
-                    if (batchSize > 0) {
-                        pstmt.executeBatch();
-                    }
-
-                    
-                    conn.commit();
-
-                    
-                    conn.setAutoCommit(originalAutoCommit);
-
-                    if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
-                        plugin.getLogger().fine("Batch stored " + detectedTrades.size() + " dynamic trades");
-                    }
-
-                    future.complete(null);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to batch store detected trades: " + e.getMessage());
-                    future.completeExceptionally(e);
-                    
-                }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                }, "storeDetectedTradesBatch");
+                return null;
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "storeDetectedTradesBatch");
     }
 
     
     public CompletableFuture<Void> updateTradeLastSeen(String tradeId) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                String sql = "UPDATE dynamic_trades SET last_seen = CURRENT_TIMESTAMP WHERE trade_id = ?";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                databaseService.executeUpdate("UPDATE dynamic_trades SET last_seen = CURRENT_TIMESTAMP WHERE trade_id = ?", pstmt -> {
                     pstmt.setString(1, tradeId);
-                    pstmt.executeUpdate();
-                    future.complete(null);
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to update trade last_seen: " + tradeId + " - " + e.getMessage());
-                    future.completeExceptionally(e);
-                }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                }, "updateTradeLastSeen");
+                return null;
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "updateTradeLastSeen");
     }
 
     
     public CompletableFuture<Map<String, DynamicTradeDetector.DetectedTrade>> loadAllDynamicTrades() {
-        CompletableFuture<Map<String, DynamicTradeDetector.DetectedTrade>> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
+            Map<String, DynamicTradeDetector.DetectedTrade> trades = new HashMap<>();
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                Map<String, DynamicTradeDetector.DetectedTrade> trades = new HashMap<>();
-                String sql = "SELECT * FROM dynamic_trades ORDER BY profession, level";
-
-                try (Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(sql)) {
-
+                databaseService.executeQuery("SELECT * FROM dynamic_trades ORDER BY profession, level", rs -> {
                     while (rs.next()) {
                         DynamicTradeDetector.DetectedTrade trade = resultSetToDetectedTrade(rs);
                         if (trade != null) {
                             trades.put(trade.getTradeId(), trade);
                         }
                     }
-
-                    plugin.getLogger().info("Loaded " + trades.size() + " dynamic trades from database");
-                    future.complete(trades);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to load dynamic trades: " + e.getMessage());
-                    future.completeExceptionally(e);
-                }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                    return null;
+                }, "loadAllDynamicTrades");
+                plugin.getLogger().info("Loaded " + trades.size() + " dynamic trades from database");
+                return trades;
+            } catch (DatabaseException e) {
+                // Wrap DatabaseException in RuntimeException so executeAsync can unwrap it
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "loadAllDynamicTrades");
     }
 
     
     public CompletableFuture<List<DynamicTradeDetector.DetectedTrade>> loadTradesForProfession(String profession) {
-        CompletableFuture<List<DynamicTradeDetector.DetectedTrade>> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                List<DynamicTradeDetector.DetectedTrade> trades = new ArrayList<>();
-                String sql = "SELECT * FROM dynamic_trades WHERE profession = ? ORDER BY level, detected_at";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                    pstmt.setString(1, profession);
-
-                    try (ResultSet rs = pstmt.executeQuery()) {
-                        while (rs.next()) {
-                            DynamicTradeDetector.DetectedTrade trade = resultSetToDetectedTrade(rs);
-                            if (trade != null) {
-                                trades.add(trade);
-                            }
+                return databaseService.executeQuery("SELECT * FROM dynamic_trades WHERE profession = ? ORDER BY level, detected_at", rs -> {
+                    List<DynamicTradeDetector.DetectedTrade> trades = new ArrayList<>();
+                    while (rs.next()) {
+                        DynamicTradeDetector.DetectedTrade trade = resultSetToDetectedTrade(rs);
+                        if (trade != null) {
+                            trades.add(trade);
                         }
                     }
-
-                    future.complete(trades);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to load trades for profession " + profession + ": " + e.getMessage());
-                    future.completeExceptionally(e);
-                }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                    return trades;
+                }, "loadTradesForProfession");
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "loadTradesForProfession");
     }
 
     
     public CompletableFuture<Boolean> tradeExists(String tradeId) {
-        CompletableFuture<Boolean> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
-            try {
-                Connection conn = databaseProvider.getConnection().get();
-                String sql = "SELECT COUNT(*) FROM dynamic_trades WHERE trade_id = ?";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-                    pstmt.setString(1, tradeId);
-
-                    try (ResultSet rs = pstmt.executeQuery()) {
-                        boolean exists = rs.next() && rs.getInt(1) > 0;
-                        future.complete(exists);
-                    }
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to check if trade exists: " + tradeId + " - " + e.getMessage());
-                    future.complete(false);
+        return databaseService.executeAsync(() -> {
+            try (Connection conn = databaseService.getConnection();
+                 PreparedStatement pstmt = conn.prepareStatement("SELECT COUNT(*) FROM dynamic_trades WHERE trade_id = ?")) {
+                pstmt.setString(1, tradeId);
+                try (ResultSet rs = pstmt.executeQuery()) {
+                    return rs.next() && rs.getInt(1) > 0;
                 }
             } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "tradeExists");
     }
 
     
     public CompletableFuture<Void> setCustomPrice(String tradeId, int price) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                String sql = "UPDATE dynamic_trades SET custom_price = ? WHERE trade_id = ?";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                databaseService.executeUpdate("UPDATE dynamic_trades SET custom_price = ? WHERE trade_id = ?", pstmt -> {
                     pstmt.setInt(1, price);
                     pstmt.setString(2, tradeId);
-                    pstmt.executeUpdate();
+                }, "setCustomPrice");
 
-                    if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
-                        plugin.getLogger().fine("Set custom price for dynamic trade: " + tradeId + " = " + price);
-                    }
-
-                    future.complete(null);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to set custom price for trade: " + tradeId + " - " + e.getMessage());
-                    future.completeExceptionally(e);
+                if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
+                    plugin.getLogger().fine("Set custom price for dynamic trade: " + tradeId + " = " + price);
                 }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+
+                return null;
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "setCustomPrice");
     }
 
     
     public CompletableFuture<Void> removeCustomPrice(String tradeId) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                String sql = "UPDATE dynamic_trades SET custom_price = NULL WHERE trade_id = ?";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                databaseService.executeUpdate("UPDATE dynamic_trades SET custom_price = NULL WHERE trade_id = ?", pstmt -> {
                     pstmt.setString(1, tradeId);
-                    pstmt.executeUpdate();
+                }, "removeCustomPrice");
 
-                    if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
-                        plugin.getLogger().fine("Removed custom price for dynamic trade: " + tradeId);
-                    }
-
-                    future.complete(null);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to remove custom price for trade: " + tradeId + " - " + e.getMessage());
-                    future.completeExceptionally(e);
+                if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
+                    plugin.getLogger().fine("Removed custom price for dynamic trade: " + tradeId);
                 }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+
+                return null;
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "removeCustomPrice");
     }
 
     
     public CompletableFuture<Integer> cleanupOldTrades(int daysOld) {
-        CompletableFuture<Integer> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                
-                String sql = "DELETE FROM dynamic_trades WHERE last_seen < datetime('now', '-' || ? || ' days')";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                int deleted = databaseService.executeUpdate("DELETE FROM dynamic_trades WHERE last_seen < datetime('now', '-' || ? || ' days')", pstmt -> {
                     pstmt.setInt(1, daysOld);
-                    int deleted = pstmt.executeUpdate();
+                }, "cleanupOldTrades");
 
-                    if (deleted > 0) {
-                        plugin.getLogger().info("Cleaned up " + deleted + " old dynamic trades (" + daysOld + " days old)");
-                    }
-
-                    future.complete(deleted);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to cleanup old trades: " + e.getMessage());
-                    future.complete(0);
+                if (deleted > 0) {
+                    plugin.getLogger().info("Cleaned up " + deleted + " old dynamic trades (" + daysOld + " days old)");
                 }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+
+                return deleted;
+            } catch (DatabaseException e) {
+                plugin.getLogger().severe("Failed to cleanup old trades: " + e.getMessage());
+                return 0;
             }
-        });
-        return future;
+        }, "cleanupOldTrades");
     }
 
     
     public CompletableFuture<Map<String, Integer>> getTradeStatistics() {
-        CompletableFuture<Map<String, Integer>> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
+            Map<String, Integer> stats = new HashMap<>();
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                Map<String, Integer> stats = new HashMap<>();
-                String sql = "SELECT profession, COUNT(*) as count FROM dynamic_trades GROUP BY profession";
-
-                try (Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery(sql)) {
-
+                databaseService.executeQuery("SELECT profession, COUNT(*) as count FROM dynamic_trades GROUP BY profession", rs -> {
                     while (rs.next()) {
                         stats.put(rs.getString("profession"), rs.getInt("count"));
                     }
+                    return null;
+                }, "getTradeStatistics");
 
-                    
-                    String totalSql = "SELECT COUNT(*) as total FROM dynamic_trades";
-                    try (Statement totalStmt = conn.createStatement();
-                         ResultSet totalRs = totalStmt.executeQuery(totalSql)) {
-                        if (totalRs.next()) {
-                            stats.put("total", totalRs.getInt("total"));
-                        }
+                databaseService.executeQuery("SELECT COUNT(*) as total FROM dynamic_trades", rs -> {
+                    if (rs.next()) {
+                        stats.put("total", rs.getInt("total"));
                     }
+                    return null;
+                }, "getTradeStatistics");
 
-                    future.complete(stats);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to get trade statistics: " + e.getMessage());
-                    future.completeExceptionally(e);
-                }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                return stats;
+            } catch (DatabaseException e) {
+                throw new RuntimeException(e);
             }
-        });
-        return future;
+        }, "getTradeStatistics");
     }
 
     
@@ -479,11 +346,8 @@ public class DynamicTradeStorageService {
 
     
     public CompletableFuture<DynamicTradeDetector.DetectedTrade> getDetectedTrade(String profession, ItemStack result, List<ItemStack> ingredients) {
-        CompletableFuture<DynamicTradeDetector.DetectedTrade> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
-            try {
-                Connection conn = databaseProvider.getConnection().get();
-                
+        return databaseService.executeAsync(() -> {
+            try (Connection conn = databaseService.getConnection()) {
                 StringBuilder sql = new StringBuilder("SELECT * FROM dynamic_trades WHERE profession = ? AND output_item = ? AND output_amount = ?");
 
                 List<Object> params = new ArrayList<>();
@@ -491,7 +355,6 @@ public class DynamicTradeStorageService {
                 params.add(itemToStorageString(result));
                 params.add(result.getAmount());
 
-                
                 if (!ingredients.isEmpty()) {
                     sql.append(" AND input_item = ? AND input_amount = ?");
                     ItemStack firstIngredient = ingredients.get(0);
@@ -500,7 +363,6 @@ public class DynamicTradeStorageService {
                 }
 
                 try (PreparedStatement pstmt = conn.prepareStatement(sql.toString())) {
-                    
                     for (int i = 0; i < params.size(); i++) {
                         Object param = params.get(i);
                         if (param instanceof String) {
@@ -512,54 +374,37 @@ public class DynamicTradeStorageService {
 
                     try (ResultSet rs = pstmt.executeQuery()) {
                         if (rs.next()) {
-                            DynamicTradeDetector.DetectedTrade trade = resultSetToDetectedTrade(rs);
-                            future.complete(trade);
+                            return resultSetToDetectedTrade(rs);
                         } else {
-                            future.complete(null);
+                            return null;
                         }
                     }
-
-                } catch (Exception e) {
-                    plugin.getLogger().warning("Failed to get detected trade: " + e.getMessage());
-                    future.complete(null);
                 }
             } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+                plugin.getLogger().warning("Failed to get detected trade: " + e.getMessage());
+                return null;
             }
-        });
-        return future;
+        }, "getDetectedTrade");
     }
 
     
     public CompletableFuture<Integer> clearOldTrades(int daysOld) {
-        CompletableFuture<Integer> future = new CompletableFuture<>();
-        asyncExecutor.executeAsync(() -> {
+        return databaseService.executeAsync(() -> {
             try {
-                Connection conn = databaseProvider.getConnection().get();
-                
-                String sql = "DELETE FROM dynamic_trades WHERE last_seen < datetime('now', '-' || ? || ' days')";
-
-                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                int deleted = databaseService.executeUpdate("DELETE FROM dynamic_trades WHERE last_seen < datetime('now', '-' || ? || ' days')", pstmt -> {
                     pstmt.setInt(1, daysOld);
-                    int deleted = pstmt.executeUpdate();
+                }, "clearOldTrades");
 
-                    if (deleted > 0) {
-                        plugin.getLogger().info("Cleared " + deleted + " old dynamic trade records (" + daysOld + " days old)");
-                    }
-
-                    future.complete(deleted);
-
-                } catch (Exception e) {
-                    plugin.getLogger().severe("Failed to clear old trades: " + e.getMessage());
-                    future.complete(0);
+                if (deleted > 0) {
+                    plugin.getLogger().info("Cleared " + deleted + " old dynamic trade records (" + daysOld + " days old)");
                 }
-            } catch (Exception e) {
-                plugin.getLogger().severe("Failed to get database connection: " + e.getMessage());
-                future.completeExceptionally(e);
+
+                return deleted;
+            } catch (DatabaseException e) {
+                plugin.getLogger().severe("Failed to clear old trades: " + e.getMessage());
+                return 0;
             }
-        });
-        return future;
+        }, "clearOldTrades");
     }
 
     

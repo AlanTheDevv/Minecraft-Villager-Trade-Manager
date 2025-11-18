@@ -94,11 +94,13 @@ public class PerformanceMonitorService {
 
     
     private void startMetricsReporting() {
-        
+
         taskScheduler.runAsyncRepeating(() -> {
             if (plugin.getConfig().getBoolean("performance.monitoring_enabled", true)) {
                 Map<String, Object> stats = getPerformanceStats();
-                logPerformanceMetrics(stats);
+                if (plugin.getConfig().getBoolean("logging.performance_metrics", false)) {
+                    logPerformanceMetrics(stats);
+                }
             }
         }, 6000L, 6000L);
     }

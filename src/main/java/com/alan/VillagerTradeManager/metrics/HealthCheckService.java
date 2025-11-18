@@ -65,14 +65,14 @@ public class HealthCheckService {
     private void checkPluginHealth(HealthStatus.Builder builder) {
         try {
             boolean pluginEnabled = plugin.isEnabled();
-            boolean pluginValid = plugin.getDescription() != null && plugin.getDescription().getName() != null;
+            boolean pluginValid = plugin.getPluginMeta() != null && plugin.getPluginMeta().getName() != null;
 
             builder.component("plugin", HealthComponent.builder()
                     .status(pluginEnabled && pluginValid ? HealthStatus.Status.UP : HealthStatus.Status.DOWN)
                     .details(Map.of(
                             "enabled", pluginEnabled,
                             "valid", pluginValid,
-                            "version", plugin.getDescription().getVersion()
+                            "version", plugin.getPluginMeta().getVersion()
                     ))
                     .build());
 

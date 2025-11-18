@@ -1,4 +1,4 @@
-# 🎮 Minecraft Villager Trade Manager V11.1
+# 🎮 Minecraft Villager Trade Manager V11.6
 
 [![Paper](https://img.shields.io/badge/Paper-1.20.x--1.21.x-blue.svg)](https://papermc.io)
 [![Spigot](https://img.shields.io/badge/Spigot-1.20.x--1.21.x-orange.svg)](https://www.spigotmc.org)
@@ -18,7 +18,7 @@
 
 ```bash
 # Install the plugin
-1. Download Minecraft-Villager-Trade-Manager-11.1.jar
+1. Download Minecraft-Villager-Trade-Manager-11.5.jar
 2. Place in your server's plugins/ folder
 3. Restart server
 4. Configure in config.yml
@@ -95,7 +95,7 @@
 ### Steps
 1. **Download** the plugin JAR file
 2. **Stop** your Minecraft server
-3. **Place** `Minecraft-Villager-Trade-Manager-11.1.jar` in the `plugins/` folder
+3. **Place** `Minecraft-Villager-Trade-Manager-11.6.jar` in the `plugins/` folder
 4. **Start** your server to generate configuration files
 5. **Configure** `plugins/VillagerTradeManager/config.yml` as needed
 6. **Restart** server or use `/reload` (not recommended for production)
@@ -272,7 +272,102 @@ The plugin automatically handles database schema updates. When you update from o
 3. **Preserve existing data**
 4. **Log migration progress**
 
+### API Integration Points ⭐ *NEW in V11.5*
+
+#### Vault Economy Integration
+The plugin now supports Vault economy integration for advanced server economies:
+
+```java
+// Get the API instance
+VillagerTradeAPI api = VillagerTradeAPI.getInstance();
+if (api != null && api.isEconomyEnabled()) {
+    // Check player balance
+    double balance = api.getPlayerBalance(player);
+
+    // Charge player for trade
+    boolean success = api.chargePlayer(player, 10.0);
+
+    // Pay player rewards
+    api.payPlayer(player, 5.0);
+
+    // Transfer between players
+    api.transferMoney(fromPlayer, toPlayer, 20.0);
+}
+```
+
+#### External Hook System
+Register hooks to listen for trade events and villager level ups:
+
+```java
+// Register trade completion hook
+api.registerTradeHook(eventData -> {
+    Player player = eventData.getPlayer();
+    Villager villager = eventData.getVillager();
+    ItemStack result = eventData.getResult();
+    int tradeTier = eventData.getTradeTier();
+
+    // Custom logic for trade completions
+    player.sendMessage("You completed a tier " + tradeTier + " trade!");
+});
+
+// Register level up hook
+api.registerLevelUpHook(eventData -> {
+    Villager villager = eventData.getVillager();
+    int newLevel = eventData.getNewLevel();
+
+    // Custom logic for villager level ups
+    Bukkit.broadcastMessage("A villager reached level " + newLevel + "!");
+});
+```
+
+#### Custom Events
+The plugin fires custom Bukkit events for external plugins to listen to:
+
+```java
+@EventHandler
+public void onVillagerTrade(VillagerTradeEvent event) {
+    Player player = event.getPlayer();
+    Villager villager = event.getVillager();
+    ItemStack result = event.getResult();
+    double xpAwarded = event.getXpAwarded();
+
+    // Handle trade completion
+}
+
+@EventHandler
+public void onVillagerLevelUp(VillagerLevelUpEvent event) {
+    Villager villager = event.getVillager();
+    int oldLevel = event.getOldLevel();
+    int newLevel = event.getNewLevel();
+
+    // Handle level advancement
+}
+```
+
+#### Programmatic Access
+Full programmatic access to all plugin services:
+
+```java
+// Trade management
+api.setCustomPrice("farmer_wheat_trade", 5);
+api.removeCustomPrice("armorer_diamond_boots");
+
+// Villager management
+int level = api.getVillagerLevel(villager);
+api.setVillagerLevel(villager, 3);
+api.awardVillagerXP(villager, 10);
+
+// Stock management
+int stock = api.getTradeStock(villager, "farmer", "wheat_trade");
+api.setTradeStock(villager, "farmer", "wheat_trade", 10);
+
+// Reputation system
+String tier = api.getPlayerReputationTier(player);
+api.adjustPlayerReputation(player, 5);
+```
+
 ---
+
 
 ## 🔧 Troubleshooting
 
@@ -358,7 +453,25 @@ metrics:
 
 ## 📈 Version History
 
-### V11.1 (Latest) ⭐ **CRITICAL BUG FIX**
+### V11.6 (Latest) ⭐ **CRITICAL FIXES & OPTIMIZATIONS**
+- 🐛 **Micrometer Shading Fix**: Resolved NoClassDefFoundError during plugin enabling by properly shading micrometer-commons
+- 🔧 **Database Exception Handling**: Fixed DatabaseException propagation in async operations and trade completion cache refresh
+- 💾 **Resource Management**: Implemented HikariCP connection pooling and proper resource cleanup to prevent memory leaks
+- 🖥️ **Command Tab Completion**: Fixed /vt setprice command showing duplicate "setprice" in tab completion suggestions
+- 📊 **Error Handling**: Enhanced VillagerTradeException hierarchy with proper async exception unwrapping
+- 🏗️ **Code Optimization**: Eliminated dead code, streamlined database/services packages, and minimized JAR size through dependency relocation
+- ✅ **Paper 1.21.4 Compatibility**: Verified and maintained compatibility with latest Paper versions
+- 🧪 **Test Suite Fixes**: Corrected test compilation issues and improved test reliability
+
+### V11.5 ⭐ **API INTEGRATION POINTS**
+- 🔌 **Vault Economy Integration**: Full support for Vault economy plugins
+- 🎣 **External Hook System**: Register callbacks for trade events and level ups
+- 📡 **Public API**: Programmatic access to all plugin services
+- 🎯 **Custom Events**: VillagerTradeEvent and VillagerLevelUpEvent for external plugins
+- 🧪 **Comprehensive Tests**: Full test coverage for new API features
+- 📚 **Enhanced Documentation**: Complete API usage examples and guides
+
+### V11.1 ⭐ **CRITICAL BUG FIX**
 - 🐛 **Folia Compatibility Fix**: Resolved `UnsupportedOperationException` preventing plugin load on Folia 1.21.8
 - 🔧 **Scheduler Architecture**: Replaced raw `Bukkit.getScheduler()` calls with platform-aware `TaskScheduler`
 - 🏗️ **Dependency Injection**: Services now properly receive `TaskScheduler` instances
@@ -393,7 +506,7 @@ metrics:
 
 ---
 
-**🎮 Ready to master your server's villager economy? Install Villager Trade Manager V11.1 today!**
+**🎮 Ready to master your server's villager economy? Install Villager Trade Manager V11.6 today!**
 
 ---
 

@@ -6,6 +6,7 @@ import com.alan.VillagerTradeManager.exception.DatabaseException;
 import com.alan.VillagerTradeManager.exception.VillagerTradeException;
 import com.alan.VillagerTradeManager.platform.PlatformService;
 import com.alan.VillagerTradeManager.scheduler.TaskScheduler;
+import com.alan.VillagerTradeManager.services.ReputationService;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -29,11 +30,14 @@ public class TradeService {
     private final DynamicTradeDetector dynamicTradeDetector;
     private final DynamicTradeStorageService dynamicTradeStorage;
     private final PerformanceMonitorService performanceMonitor;
+    private final VillagerLevelService villagerLevelService;
+    private final StockService stockService;
+    private final PriceCalculationService priceCalculationService;
     private boolean tradeManagementEnabled;
     private boolean hasHeroOfTheVillageEffect = true;
     private boolean hasRaidEvents = true;
     private Map<String, Integer> customPrices = new ConcurrentHashMap<>();
-    private static final int MAX_CUSTOM_PRICES_SIZE = 10000; 
+    private static final int MAX_CUSTOM_PRICES_SIZE = 10000;
 
     
     private final Map<UUID, VillagerCacheEntry> villagerCache = new ConcurrentHashMap<>();
@@ -73,21 +77,24 @@ public class TradeService {
         }
     }
 
-    public TradeService(VillagerTradeManager plugin, SettingsService settingsService, DynamicTradeStorageService dynamicTradeStorage, PerformanceMonitorService performanceMonitor) {
+    public TradeService(VillagerTradeManager plugin, SettingsService settingsService, DynamicTradeStorageService dynamicTradeStorage, PerformanceMonitorService performanceMonitor, StockService stockService, ReputationService reputationService) {
         this.plugin = plugin;
         this.settingsService = settingsService;
         this.dynamicTradeStorage = dynamicTradeStorage;
         this.performanceMonitor = performanceMonitor;
+        this.stockService = stockService;
+        this.villagerLevelService = plugin.getVillagerLevelService();
         this.dynamicTradeDetector = new DynamicTradeDetector(new TradeRegistry(), new SimpleTradeMapper(), performanceMonitor, plugin.getLogger());
+        this.priceCalculationService = new PriceCalculationService(plugin, reputationService, settingsService);
 
-        
+
         this.tradeManagementEnabled = settingsService.isTradeManagementEnabled();
 
-        
+
         try {
             detectServerCapabilities();
         } catch (Exception e) {
-            
+
             plugin.getLogger().info("Server capability detection failed, using defaults");
         }
     }
@@ -128,9 +135,24 @@ public class TradeService {
     }
 
     
-    private void processVillagerRecipes(Villager villager, List<MerchantRecipe> recipes, boolean[] modified) {
-        
-        String profession = getVillagerProfession(villager);
+    private void processVillagerRecipes(Villager villager, List<MerchantRecipe> recipes, boolean[] modified, Map<MerchantRecipe, Integer> originalUses, String profession, Map<MerchantRecipe, String> recipeTradeIds) {
+        for (MerchantRecipe recipe : villager.getRecipes()) {
+            originalUses.put(recipe, getRecipeUses(recipe));
+
+            // Store trade ID for each recipe
+            ItemStack result = recipe.getResult();
+            List<ItemStack> ingredients = recipe.getIngredients();
+            String recipeTradeId = TradeRegistry.identifyTrade(profession, result, ingredients);
+            if (recipeTradeId == null) {
+                // Try dynamic detection
+                String cacheKey = generateTradeCacheKey(profession, villager.getVillagerLevel(), ingredients, result);
+                DynamicTradeDetector.DetectedTrade cachedTrade = getCachedDetectedTrade(cacheKey);
+                if (cachedTrade != null) {
+                    recipeTradeId = cachedTrade.getTradeId();
+                }
+            }
+            recipeTradeIds.put(recipe, recipeTradeId);
+        }
 
         for (MerchantRecipe recipe : villager.getRecipes()) {
             ItemStack result = recipe.getResult();
@@ -177,16 +199,49 @@ public class TradeService {
             boolean isBanned = result != null && settingsService.isItemBanned(result.getType());
 
             if (isBanned) {
-                
+
                 if (plugin.getConfig().getBoolean("logging.debug_trades", false)) {
                     plugin.getLogger().fine("Skipped banned trade: " + tradeId + " for villager: " + villager.getUniqueId());
                 }
-                continue; 
+                continue;
             }
 
-            
-            if (customPrice != null && tradeId != null) {
-                
+            // Check if trade is available based on villager level
+            if (villagerLevelService != null && !isTradeAvailableForLevel(villager, tradeId)) {
+                if (plugin.getConfig().getBoolean("logging.debug_trades", false)) {
+                    plugin.getLogger().fine("Skipped unavailable trade: " + tradeId + " for villager level " +
+                        villager.getVillagerLevel() + " (id: " + villager.getUniqueId() + ")");
+                }
+                continue;
+            }
+
+            // Check if trade is available based on stock levels
+            if (stockService != null && !stockService.isTradeAvailable(villager, profession, tradeId)) {
+                if (plugin.getConfig().getBoolean("logging.debug_trades", false)) {
+                    plugin.getLogger().fine("Skipped out-of-stock trade: " + tradeId + " for villager: " + villager.getUniqueId());
+                }
+                continue;
+            }
+
+            // Apply dynamic pricing if enabled
+            if (tradeId != null) {
+                // Find the nearest player for reputation-based pricing
+                Player nearestPlayer = findNearestPlayer(villager);
+                int dynamicPrice = (nearestPlayer != null) ?
+                    priceCalculationService.calculateDynamicPrice(nearestPlayer, recipe, profession, tradeId) :
+                    calculateBasePrice(recipe);
+
+                // Record trade usage for demand tracking
+                priceCalculationService.recordTradeUsage(profession, tradeId);
+
+                MerchantRecipe customRecipe = createCustomTradeRecipe(recipe, dynamicPrice);
+                if (customRecipe != null) {
+                    recipes.add(customRecipe);
+                    modified[0] = true;
+                    continue;
+                }
+            } else if (customPrice != null && tradeId != null) {
+                // Fallback to static custom prices if dynamic pricing is disabled
                 MerchantRecipe customRecipe = createCustomTradeRecipe(recipe, customPrice);
                 if (customRecipe != null) {
                     recipes.add(customRecipe);
@@ -218,19 +273,132 @@ public class TradeService {
     }
 
     
-    private void updateVillagerRecipes(Villager villager, List<MerchantRecipe> recipes, boolean modified) {
-        
+    private void updateVillagerRecipes(Villager villager, List<MerchantRecipe> recipes, boolean modified, Map<MerchantRecipe, Integer> originalUses, String profession, Map<MerchantRecipe, String> recipeTradeIds) {
+
         if (modified) {
             villager.setRecipes(recipes);
             if (plugin.getConfig().getBoolean("logging.debug_trades", false)) {
                 plugin.getLogger().fine("Modified " + recipes.size() + " trades for villager: " + villager.getUniqueId());
             }
         }
+
+        // Award XP for completed trades
+        awardXpForCompletedTrades(villager, profession, originalUses, recipeTradeIds);
+    }
+
+    /**
+     * Awards XP to the villager for completed trades by comparing original and current uses.
+     */
+    private void awardXpForCompletedTrades(Villager villager, String profession, Map<MerchantRecipe, Integer> originalUses, Map<MerchantRecipe, String> recipeTradeIds) {
+        if (villagerLevelService == null) {
+            return;
+        }
+
+        try {
+            // Compare current uses with original uses to detect completed trades
+            for (MerchantRecipe recipe : villager.getRecipes()) {
+                Integer originalUseCount = originalUses.get(recipe);
+                if (originalUseCount != null) {
+                    int currentUseCount = getRecipeUses(recipe);
+                    int completedTrades = currentUseCount - originalUseCount;
+
+                    if (completedTrades > 0) {
+                        // Determine trade tier based on villager level and recipe position
+                        int tradeTier = determineTradeTier(villager, recipe);
+
+                        // Get trade ID for this recipe
+                        String recipeTradeId = recipeTradeIds.get(recipe);
+
+                        // Record trade usage in stock service
+                        if (stockService != null && recipeTradeId != null) {
+                            for (int i = 0; i < completedTrades; i++) {
+                                stockService.recordTradeUsage(villager, profession, recipeTradeId);
+                            }
+                        }
+
+                        // Award XP for each completed trade
+                        for (int i = 0; i < completedTrades; i++) {
+                            villagerLevelService.awardXpForTrade(villager, tradeTier);
+                        }
+
+                        // Fire trade completion hook
+                        if (plugin.getTradeHookManager() != null && recipeTradeId != null) {
+                            ItemStack result = recipe.getResult();
+                            plugin.getTradeHookManager().fireTradeEvent(
+                                null, // No player context in this method
+                                villager,
+                                recipe,
+                                result,
+                                tradeTier,
+                                tradeTier * completedTrades // XP reward based on trade tier
+                            );
+                        }
+
+                        if (plugin.getConfig().getBoolean("logging.debug_trades", false)) {
+                            plugin.getLogger().fine("Awarded XP for " + completedTrades + " completed trades (tier " +
+                                tradeTier + ") for villager: " + villager.getUniqueId());
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to award XP for completed trades: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Determines the trade tier based on villager level and recipe characteristics.
+     */
+    private int determineTradeTier(Villager villager, MerchantRecipe recipe) {
+        int villagerLevel = villager.getVillagerLevel();
+
+        // Basic tier determination based on villager level
+        if (villagerLevel <= 1) return 1; // Novice
+        if (villagerLevel <= 2) return 2; // Apprentice
+        if (villagerLevel <= 3) return 3; // Journeyman
+        if (villagerLevel <= 4) return 4; // Expert
+
+        return 5; // Master
+    }
+
+    /**
+     * Checks if a trade is available for the villager's current level.
+     */
+    private boolean isTradeAvailableForLevel(Villager villager, String tradeId) {
+        if (villagerLevelService == null) {
+            return true; // If level service is disabled, all trades are available
+        }
+
+        try {
+            // Extract trade tier from trade ID or determine from villager level
+            int tradeTier = extractTradeTierFromId(tradeId);
+            return villagerLevelService.isTradeTierAvailable(villager, tradeTier);
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to check trade availability for " + tradeId + ": " + e.getMessage());
+            return true; // Default to available on error
+        }
+    }
+
+    /**
+     * Extracts trade tier from trade ID.
+     * This is a simplified implementation - in a real system, you'd have a proper mapping.
+     */
+    private int extractTradeTierFromId(String tradeId) {
+        if (tradeId == null) return 1;
+
+        // Simple heuristic: higher numbers in trade ID might indicate higher tiers
+        // This could be improved with a proper trade registry mapping
+        if (tradeId.contains("master") || tradeId.contains("5")) return 5;
+        if (tradeId.contains("expert") || tradeId.contains("4")) return 4;
+        if (tradeId.contains("journeyman") || tradeId.contains("3")) return 3;
+        if (tradeId.contains("apprentice") || tradeId.contains("2")) return 2;
+
+        return 1; // Default to novice
     }
 
     
     public void processVillagerTrades(Villager villager) {
-        
+
         if (!validateVillagerForProcessing(villager)) {
             return;
         }
@@ -238,13 +406,15 @@ public class TradeService {
         long startTime = System.currentTimeMillis();
         List<MerchantRecipe> recipes = new ArrayList<>();
         boolean[] modified = {false};
+        Map<MerchantRecipe, Integer> originalUses = new HashMap<>();
+        String profession = getVillagerProfession(villager);
+        Map<MerchantRecipe, String> recipeTradeIds = new HashMap<>();
 
         try {
-            
-            processVillagerRecipes(villager, recipes, modified);
 
-            
-            updateVillagerRecipes(villager, recipes, modified[0]);
+            processVillagerRecipes(villager, recipes, modified, originalUses, profession, recipeTradeIds);
+
+            updateVillagerRecipes(villager, recipes, modified[0], originalUses, profession, recipeTradeIds);
 
             long duration = System.currentTimeMillis() - startTime;
             if (plugin.getConfig().getBoolean("logging.debug_trades", false) && duration > 10) {
@@ -252,7 +422,7 @@ public class TradeService {
             }
 
         } catch (Exception e) {
-            
+
             plugin.getLogger().severe("Unexpected error processing trades for villager " + villager.getUniqueId() + ": " + e.getMessage());
             if (plugin.getConfig().getBoolean("logging.debug_database", false)) {
                 plugin.getLogger().severe("Stack trace for trade processing failure: " + e.getClass().getSimpleName() + ": " + e.getMessage());
@@ -879,10 +1049,14 @@ public class TradeService {
         while (attempts < maxRetries) {
             try {
                 operation.run();
-                return; 
-            } catch (Exception e) {
-                plugin.getLogger().severe("Unexpected error in " + operationName + ": " + e.getMessage());
                 return;
+            } catch (Exception e) {
+                attempts++;
+                plugin.getLogger().severe("Attempt " + attempts + " failed for " + operationName + ": " + e.getMessage());
+                if (attempts >= maxRetries) {
+                    plugin.getLogger().severe("All retry attempts exhausted for " + operationName);
+                    return;
+                }
             }
         }
     }
@@ -896,5 +1070,42 @@ public class TradeService {
     public boolean hasHeroOfTheVillageEffect() { return hasHeroOfTheVillageEffect; }
     public boolean hasRaidEvents() { return hasRaidEvents; }
     public Map<String, Integer> getCustomPrices() { return customPrices; }
+
+    /**
+     * Calculates the base price from a merchant recipe (number of emeralds required).
+     */
+    private int calculateBasePrice(MerchantRecipe recipe) {
+        List<ItemStack> ingredients = recipe.getIngredients();
+        int totalEmeralds = 0;
+
+        for (ItemStack ingredient : ingredients) {
+            if (ingredient.getType() == Material.EMERALD) {
+                totalEmeralds += ingredient.getAmount();
+            }
+        }
+
+        return Math.max(1, totalEmeralds);
+    }
+
+    /**
+     * Finds the nearest player to a villager for reputation-based pricing.
+     */
+    private Player findNearestPlayer(Villager villager) {
+        org.bukkit.Location villagerLocation = villager.getLocation();
+        Player nearestPlayer = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            if (player.getWorld().equals(villager.getWorld())) {
+                double distance = player.getLocation().distance(villagerLocation);
+                if (distance < nearestDistance && distance <= 32) { // Within trading range
+                    nearestDistance = distance;
+                    nearestPlayer = player;
+                }
+            }
+        }
+
+        return nearestPlayer;
+    }
 }
 

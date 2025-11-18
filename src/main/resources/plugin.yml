@@ -1,7 +1,7 @@
 name: Minecraft-Villager-Trade-Manager
-version: '${project.version}'
+version: '11.5'
 main: com.alan.VillagerTradeManager.VillagerTradeManager
-api-version: '1.20'
+api-version: '1.21'
 author: Alan
 description: Complete control over villager trading economics with configurable SQLite/Supabase database support. Folia compatible.
 website: https://github.com/Eldrath-Dev/Minecraft-Villager-Trade-Manager
@@ -13,11 +13,6 @@ commands:
     usage: /<command> <on|off|status|setprice|resetprice|listtrades|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems|analyzetrades|inspectvillager|exporttrades|tradedetection|cleardynamictrades>
     permission: villagertrade.manage
     aliases: [vtrade, vt]
-  vtm:
-    description: VillagerTradeManager administration commands
-    usage: /<command> <migrate|migration|help>
-    permission: vtm.admin
-    aliases: [villagertrademanager]
 
 permissions:
   villagertrade.manage:
@@ -134,22 +129,3 @@ permissions:
     description: Clear dynamic trade data
     default: op
   
-  vtm.admin:
-    description: Full administrative access to VillagerTradeManager
-    default: op
-    children:
-      vtm.admin.migrate: true
-      vtm.admin.status: true
-      vtm.admin.metrics: true
-  
-  vtm.admin.migrate:
-    description: Allows database migration operations
-    default: op
-  
-  vtm.admin.status:
-    description: Check detailed plugin status
-    default: op
-  
-  vtm.admin.metrics:
-    description: Access plugin metrics and health checks
-    default: op

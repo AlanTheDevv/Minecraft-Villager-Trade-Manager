@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
-
 public class DynamicTradeDetector {
 
     private final TradeRegistry tradeRegistry;
@@ -26,14 +25,12 @@ public class DynamicTradeDetector {
     private final PerformanceMonitorService performanceMonitor;
     private final Logger logger;
 
-    
     private final Map<String, String> hashCache = new ConcurrentHashMap<>();
     private static final int MAX_CACHE_SIZE = 10000;
 
-    
     private final Map<String, DetectedTrade> tradeCache = new ConcurrentHashMap<>();
     private final Map<String, Long> cacheTimestamps = new ConcurrentHashMap<>();
-    private static final long CACHE_TTL_MS = 300000L; 
+    private static final long CACHE_TTL_MS = 300000L;
 
     public DynamicTradeDetector(TradeRegistry tradeRegistry, SimpleTradeMapper simpleTradeMapper, PerformanceMonitorService performanceMonitor, Logger logger) {
         this.tradeRegistry = tradeRegistry;
@@ -48,12 +45,9 @@ public class DynamicTradeDetector {
         cacheTimestamps.entrySet().removeIf(entry ->
             currentTime - entry.getValue() > CACHE_TTL_MS);
 
-        
         tradeCache.keySet().removeIf(tradeId -> !cacheTimestamps.containsKey(tradeId));
 
-        
         if (hashCache.size() > MAX_CACHE_SIZE) {
-            
             int toRemove = hashCache.size() / 5;
             hashCache.keySet().stream()
                 .limit(toRemove)
@@ -61,12 +55,10 @@ public class DynamicTradeDetector {
         }
     }
 
-    
     public List<DetectedTrade> scanVillagerTrades(Villager villager) {
         List<DetectedTrade> detectedTrades = new ArrayList<>();
 
         try {
-            
             List<MerchantRecipe> recipes = villager.getRecipes();
 
             for (MerchantRecipe recipe : recipes) {
@@ -76,7 +68,6 @@ public class DynamicTradeDetector {
                 }
             }
         } catch (Exception e) {
-            
             if (logger != null) {
                 logger.warning("Error scanning villager trades: " + e.getMessage());
             }
@@ -85,35 +76,29 @@ public class DynamicTradeDetector {
         return detectedTrades;
     }
 
-    
     public DetectedTrade detectTrade(Villager villager, MerchantRecipe recipe) {
         return analyzeTrade(recipe, villager);
     }
 
-    
     private DetectedTrade analyzeTrade(MerchantRecipe recipe, Villager villager) {
         try {
             List<ItemStack> ingredients = recipe.getIngredients();
             ItemStack result = recipe.getResult();
 
             if (ingredients.isEmpty() || result == null) {
-                return null; 
-            }
-
-            
-            if (villager.getProfession() == null) {
-                
                 return null;
             }
 
-            
+            if (villager.getProfession() == null) {
+                return null;
+            }
+
             String professionKey = null;
             try {
                 if (villager.getProfession().getKey() != null) {
                     professionKey = villager.getProfession().getKey().getKey().toLowerCase();
                 }
             } catch (Exception e) {
-                
                 if (logger != null) {
                     logger.warning("Failed to get profession key: " + e.getMessage());
                 }
@@ -121,20 +106,18 @@ public class DynamicTradeDetector {
             }
 
             if (professionKey == null) {
-                return null; 
+                return null;
             }
 
             String tradeId = generateTradeId(professionKey,
                                            villager.getVillagerLevel(),
                                            ingredients, result);
 
-            
             String knownTradeId = tradeRegistry.identifyTrade(professionKey,
-                                                            result, ingredients);
+                                                             result, ingredients);
 
             boolean isKnown = knownTradeId != null;
 
-            
             String simpleName = generateSimpleName(professionKey, result, ingredients, tradeId);
 
             return new DetectedTrade(
@@ -151,7 +134,6 @@ public class DynamicTradeDetector {
             );
 
         } catch (Exception e) {
-            
             if (logger != null) {
                 logger.warning("Error analyzing trade: " + e.getMessage());
             }
@@ -163,26 +145,21 @@ public class DynamicTradeDetector {
     private String generateTradeId(String profession, int level, List<ItemStack> ingredients, ItemStack result) {
         StringBuilder content = new StringBuilder();
 
-        
         content.append(profession).append("_").append(level).append("_");
 
-        
         List<String> ingredientStrings = ingredients.stream()
             .map(this::itemToString)
             .sorted()
             .collect(Collectors.toList());
         content.append(String.join(",", ingredientStrings)).append("_");
 
-        
         content.append(itemToString(result));
 
-        
         String hash = generateHash(content.toString());
 
         return profession + "_l" + level + "_" + hash.substring(0, 8);
     }
 
-    
     private String itemToString(ItemStack item) {
         if (item == null) return "null";
 
@@ -190,17 +167,14 @@ public class DynamicTradeDetector {
         sb.append(item.getType().name().toLowerCase());
         sb.append(":").append(item.getAmount());
 
-        
         if (item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
 
-            
             if (item.getType() == Material.ENCHANTED_BOOK && meta instanceof EnchantmentStorageMeta) {
                 EnchantmentStorageMeta esm = (EnchantmentStorageMeta) meta;
                 esm.getStoredEnchants().forEach((ench, level) ->
                     sb.append("_").append(ench.getKey().getKey()).append(":").append(level));
             }
-            
             else if (meta.hasEnchants()) {
                 meta.getEnchants().forEach((ench, level) ->
                     sb.append("_").append(ench.getKey().getKey()).append(":").append(level));
@@ -210,24 +184,19 @@ public class DynamicTradeDetector {
         return sb.toString();
     }
 
-    
     private String generateHash(String content) {
-        
         String cachedHash = hashCache.get(content);
         if (cachedHash != null) {
-            
             if (performanceMonitor != null) {
                 performanceMonitor.recordHashComputation(true);
             }
             return cachedHash;
         }
 
-        
         if (performanceMonitor != null) {
             performanceMonitor.recordHashComputation(false);
         }
 
-        
         String hash;
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -242,11 +211,9 @@ public class DynamicTradeDetector {
 
             hash = hexString.toString();
         } catch (NoSuchAlgorithmException e) {
-            
             hash = String.valueOf(content.hashCode());
         }
 
-        
         if (hashCache.size() < MAX_CACHE_SIZE) {
             hashCache.put(content, hash);
         }
@@ -254,18 +221,14 @@ public class DynamicTradeDetector {
         return hash;
     }
 
-    
     private String generateSimpleName(String profession, ItemStack result, List<ItemStack> ingredients, String tradeId) {
-        
         String existingName = simpleTradeMapper.getSimpleName(profession, tradeId);
         if (existingName != null) {
             return existingName;
         }
 
-        
         String baseName = result.getType().name().toLowerCase().replace("_", "");
 
-        
         if (result.hasItemMeta()) {
             ItemMeta meta = result.getItemMeta();
 
@@ -281,7 +244,6 @@ public class DynamicTradeDetector {
             }
         }
 
-        
         if (simpleTradeMapper.hasSimpleName(profession, baseName)) {
             baseName = baseName + "_" + tradeId.substring(tradeId.length() - 4);
         }
@@ -317,7 +279,6 @@ public class DynamicTradeDetector {
             this.simpleName = simpleName;
         }
 
-        
         public String getTradeId() { return tradeId; }
         public String getProfession() { return profession; }
         public int getLevel() { return level; }

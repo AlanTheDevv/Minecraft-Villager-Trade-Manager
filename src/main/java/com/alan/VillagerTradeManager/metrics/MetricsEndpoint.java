@@ -92,11 +92,11 @@ public class MetricsEndpoint {
     public String getPluginInfoJson() {
         try {
             Map<String, Object> info = new HashMap<>();
-            info.put("name", plugin.getDescription().getName());
-            info.put("version", plugin.getDescription().getVersion());
-            info.put("description", plugin.getDescription().getDescription());
-            info.put("authors", plugin.getDescription().getAuthors());
-            info.put("website", plugin.getDescription().getWebsite());
+            info.put("name", plugin.getPluginMeta().getName());
+            info.put("version", plugin.getPluginMeta().getVersion());
+            info.put("description", plugin.getPluginMeta().getDescription());
+            info.put("authors", plugin.getPluginMeta().getAuthors());
+            info.put("website", plugin.getPluginMeta().getWebsite());
 
             Map<String, Object> server = new HashMap<>();
             server.put("version", plugin.getServer().getVersion());
@@ -129,12 +129,16 @@ public class MetricsEndpoint {
 
     
     public void initialize() {
-        plugin.getLogger().info("Metrics endpoint service initialized");
+        if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+            plugin.getLogger().info("Metrics endpoint service initialized");
+        }
     }
 
     
     public void shutdown() {
-        plugin.getLogger().info("Metrics endpoint service shut down");
+        if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+            plugin.getLogger().info("Metrics endpoint service shut down");
+        }
     }
 }
 

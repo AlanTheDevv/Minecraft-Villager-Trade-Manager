@@ -1,6 +1,7 @@
 package com.alan.VillagerTradeManager.services;
 
 import com.alan.VillagerTradeManager.VillagerTradeManager;
+import com.alan.VillagerTradeManager.exception.DatabaseException;
 import org.bukkit.util.StringUtil;
 
 import java.util.*;
@@ -121,28 +122,39 @@ public class TradeCompletionService {
                 }
 
                 
-                dynamicTradeStorage.loadAllDynamicTrades().thenAccept(dynamicTrades -> {
-                    for (DynamicTradeDetector.DetectedTrade trade : dynamicTrades.values()) {
-                        String prof = trade.getProfession().toLowerCase();
+                try {
+                    dynamicTradeStorage.loadAllDynamicTrades().thenAccept(dynamicTrades -> {
+                        for (DynamicTradeDetector.DetectedTrade trade : dynamicTrades.values()) {
+                            String prof = trade.getProfession().toLowerCase();
 
-                        
-                        newSimpleNames.computeIfAbsent(prof, k -> new HashSet<>())
-                                    .add(trade.getSimpleName());
 
-                        
-                        newTradeIds.computeIfAbsent(prof, k -> new HashSet<>())
-                                  .add(trade.getTradeId());
+                            newSimpleNames.computeIfAbsent(prof, k -> new HashSet<>())
+                                         .add(trade.getSimpleName());
+
+
+                            newTradeIds.computeIfAbsent(prof, k -> new HashSet<>())
+                                       .add(trade.getTradeId());
+                        }
+
+
+                        professionSimpleNames = newSimpleNames;
+                        professionTradeIds = newTradeIds;
+                        lastCacheUpdate = System.currentTimeMillis();
+
+                        plugin.getLogger().fine("Refreshed trade completion cache with " +
+                            dynamicTrades.size() + " dynamic trades");
+
+                    }).get();
+                } catch (Exception e) {
+                    // Handle database exceptions from loadAllDynamicTrades
+                    if (e.getCause() instanceof DatabaseException) {
+                        plugin.getLogger().warning("Failed to load dynamic trades for cache refresh: " +
+                            e.getCause().getMessage());
+                    } else {
+                        plugin.getLogger().warning("Failed to refresh trade completion cache: " + e.getMessage());
                     }
-
-                    
-                    professionSimpleNames = newSimpleNames;
-                    professionTradeIds = newTradeIds;
-                    lastCacheUpdate = System.currentTimeMillis();
-
-                    plugin.getLogger().fine("Refreshed trade completion cache with " +
-                        dynamicTrades.size() + " dynamic trades");
-
-                }).get(); 
+                    // Continue with static trades only
+                }
 
             } catch (Exception e) {
                 plugin.getLogger().warning("Failed to refresh trade completion cache: " + e.getMessage());

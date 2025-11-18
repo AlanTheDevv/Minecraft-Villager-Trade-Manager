@@ -24,33 +24,40 @@ public class PlatformService {
         String version = Bukkit.getVersion();
 
         
-        plugin.getLogger().info("Server Name: " + (serverName != null ? serverName : "null"));
-        plugin.getLogger().info("Server Version: " + (version != null ? version : "null"));
+        if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+            plugin.getLogger().info("Server Name: " + (serverName != null ? serverName : "null"));
+            plugin.getLogger().info("Server Version: " + (version != null ? version : "null"));
+        }
 
         
         if (isFolia()) {
             detectedPlatform = PlatformType.FOLIA;
-            plugin.getLogger().info("Platform Detected: Folia (Region Threaded)");
+            if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+                plugin.getLogger().info("Platform Detected: Folia (Region Threaded)");
+            }
             return;
         }
 
-        
         if (isPurpur()) {
             detectedPlatform = PlatformType.PURPUR;
-            plugin.getLogger().info("Platform Detected: Purpur");
+            if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+                plugin.getLogger().info("Platform Detected: Purpur");
+            }
             return;
         }
 
-        
         if (isPaper()) {
             detectedPlatform = PlatformType.PAPER;
-            plugin.getLogger().info("Platform Detected: Paper");
+            if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+                plugin.getLogger().info("Platform Detected: Paper");
+            }
             return;
         }
 
-        
         detectedPlatform = PlatformType.SPIGOT;
-        plugin.getLogger().info("Platform Detected: Spigot/Bukkit");
+        if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+            plugin.getLogger().info("Platform Detected: Spigot/Bukkit");
+        }
     }
 
     private boolean isFolia() {
@@ -99,16 +106,22 @@ public class PlatformService {
             case FOLIA:
                 try {
                     scheduler = new FoliaScheduler(plugin);
-                    plugin.getLogger().info("Scheduler: Folia RegionScheduler initialized");
+                    if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+                        plugin.getLogger().info("Scheduler: Folia RegionScheduler initialized");
+                    }
                 } catch (Exception e) {
                     plugin.getLogger().warning("Failed to initialize Folia scheduler, falling back to Bukkit: " + e.getMessage());
                     scheduler = new BukkitSchedulerWrapper(plugin);
-                    plugin.getLogger().info("Scheduler: BukkitScheduler fallback initialized");
+                    if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+                        plugin.getLogger().info("Scheduler: BukkitScheduler fallback initialized");
+                    }
                 }
                 break;
             default:
                 scheduler = new BukkitSchedulerWrapper(plugin);
-                plugin.getLogger().info("Scheduler: BukkitScheduler initialized");
+                if (plugin.getConfig().getBoolean("logging.startup_verbose", false)) {
+                    plugin.getLogger().info("Scheduler: BukkitScheduler initialized");
+                }
                 break;
         }
     }

@@ -25,8 +25,11 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.11.0</version>
                 <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
+                    <release>${java.version}</release>
+                    <compilerArgs>
+                        <arg>-Xlint:deprecation</arg>
+                        <arg>-Xlint:unchecked</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>
@@ -40,13 +43,82 @@
                             <goal>shade</goal>
                         </goals>
                         <configuration>
+                            <minimizeJar>true</minimizeJar>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <artifactSet>
+                                <excludes>
+                                    <exclude>io.micrometer:micrometer-observation</exclude>
+                                    <exclude>org.hdrhistogram:HdrHistogram</exclude>
+                                    <exclude>org.latencyutils:LatencyUtils</exclude>
+                                    <exclude>com.google.errorprone:error_prone_annotations</exclude>
+                                    <exclude>org.checkerframework:checker-qual</exclude>
+                                    <exclude>org.jetbrains:annotations</exclude>
+                                </excludes>
+                            </artifactSet>
+                            <relocations>
+                                <!-- Relocate Jackson to avoid conflicts -->
+                                <relocation>
+                                    <pattern>com.fasterxml.jackson</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.fasterxml.jackson</shadedPattern>
+                                </relocation>
+                                <!-- Relocate OkHttp to avoid conflicts -->
+                                <relocation>
+                                    <pattern>com.squareup.okhttp3</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.squareup.okhttp3</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>okhttp3</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.okhttp3</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>okio</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.okio</shadedPattern>
+                                </relocation>
+                                <!-- Relocate Kotlin stdlib to avoid conflicts -->
+                                <relocation>
+                                    <pattern>kotlin</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.kotlin</shadedPattern>
+                                </relocation>
+                                <!-- Relocate Caffeine to avoid conflicts -->
+                                <relocation>
+                                    <pattern>com.github.benmanes.caffeine</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.benmanes.caffeine</shadedPattern>
+                                </relocation>
+                                <!-- Relocate Micrometer to avoid conflicts -->
+                                <relocation>
+                                    <pattern>io.micrometer</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.micrometer</shadedPattern>
+                                </relocation>
+                                <!-- Relocate HdrHistogram and LatencyUtils -->
+                                <relocation>
+                                    <pattern>org.HdrHistogram</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.HdrHistogram</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>org.LatencyUtils</pattern>
+                                    <shadedPattern>com.alan.vtm.shaded.LatencyUtils</shadedPattern>
+                                </relocation>
+                            </relocations>
                             <transformers>
                                 <!-- Append service files for JDBC drivers -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
                                     <resource>META-INF/services/java.sql.Driver</resource>
                                 </transformer>
                             </transformers>
+                            <filters>
+                                <!-- Exclude unnecessary files -->
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/NOTICE*</exclude>
+                                        <exclude>META-INF/LICENSE*</exclude>
+                                        <exclude>META-INF/DEPENDENCIES*</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
                         </configuration>
                     </execution>
                 </executions>
@@ -81,6 +153,10 @@
         <repository>
             <id>sonatype</id>
             <url>https://oss.sonatype.org/content/groups/public/</url>
+        </repository>
+        <repository>
+            <id>jitpack.io</id>
+            <url>https://jitpack.io</url>
         </repository>
     </repositories>
 
@@ -170,12 +246,21 @@
             <version>1.12.5</version>
         </dependency>
 
-        <!-- Micrometer Prometheus registry -->
+        <!-- HikariCP for connection pooling -->
         <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-prometheus</artifactId>
-            <version>1.12.5</version>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.1.0</version>
         </dependency>
+
+        <!-- Vault API for economy integration -->
+        <dependency>
+            <groupId>com.github.MilkBowl</groupId>
+            <artifactId>VaultAPI</artifactId>
+            <version>1.7</version>
+            <scope>provided</scope>
+        </dependency>
+
 
 
     </dependencies>
