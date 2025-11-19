@@ -1,4 +1,4 @@
-# Minecraft Villager Trade Manager - Ultimate Villager Trading System
+# Villager Trade Manager for Minecraft
 
 [![Paper](https://img.shields.io/badge/Paper-1.20.x--1.21.x-blue.svg)](https://papermc.io)
 [![Spigot](https://img.shields.io/badge/Spigot-1.20.x--1.21.x-orange.svg)](https://www.spigotmc.org)
@@ -8,435 +8,304 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Java 17+](https://img.shields.io/badge/Java-17+-red.svg)](https://adoptium.net/)
 
-**Complete Control Over Minecraft Villager Trades** - Customize villager trading prices, ban unwanted items, and create the perfect server economy. Advanced villager trading system with trade prerequisites, progression chains, and discovery mechanics for enhanced Minecraft server gameplay.
+## What is Villager Trade Manager?
 
-## 🔥 Why Choose Villager Trade Manager?
+Villager Trade Manager is a Minecraft plugin that gives you complete control over what villagers sell and how much they charge. Instead of random trades that can be unfair or unbalanced, you can customize every aspect of the villager economy on your server.
 
-- **🎯 Universal Trade Control** - Set custom prices for ALL villager professions and trades
-- **🚫 Smart Item Banning** - Prevent villagers from selling unwanted items like diamond swords
-- **💾 Multi-Database Support** - SQLite, PostgreSQL, and cloud databases
-- **⚡ Advanced Restock System** - Instant trade refresh and custom intervals
-- **🎮 Multi-Platform Compatible** - Works on Paper, Spigot, Purpur, Folia, and Bukkit
-- **🔗 Trade Enhancement System** - Advanced villager trading with prerequisites and progression chains
+**Perfect for:** Server owners who want a balanced economy, custom gameplay experiences, or to prevent overpowered items from being too easy to get.
 
 ---
 
-## 📋 Table of Contents
+## What Problem Does It Solve?
 
-- [Key Features](#-key-features)
-- [Installation](#-installation)
-- [Configuration](#-configuration)
-- [Commands](#-commands)
-- [Database Setup](#-database-options)
-- [Advanced Features](#-advanced-features)
-- [Troubleshooting](#-troubleshooting)
-- [Support](#-support)
+In vanilla Minecraft, villagers offer random trades that can create problems for server owners:
 
----
+- **Unbalanced Economy**: Some trades are too cheap, others too expensive
+- **Overpowered Items**: Players can get diamond swords or enchanted golden apples too easily
+- **Inconsistent Experience**: Every server restart brings different trades
+- **No Server Control**: Server owners can't customize the economy to fit their gameplay style
 
-## 🎯 Key Features
-
-### 💰 **Complete Villager Trade Customization**
-- **All 13 Professions Supported**: Armorer, Butcher, Cartographer, Cleric, Farmer, Fisherman, Fletcher, Leatherworker, Librarian, Mason, Shepherd, Toolsmith, Weaponsmith
-- **Per-Trade Pricing**: Set emerald costs for any specific villager trade
-- **Simple Commands**: `/vtrade setprice armorer diamond_leggings 30`
-- **Legacy Support**: Full backward compatibility maintained
-
-### 🚫 **Advanced Item Banning System**
-- **Complete Item Control**: Ban entire items from all villager trades
-- **Smart Filtering**: Automatically prevents enchanted variants when base items are banned
-- **Easy Management**: `/vtrade banitem diamond_sword`, `/vtrade unbanitem diamond_sword`
-- **List Banned Items**: `/vtrade listbanneditems` shows all banned items
-
-### 💾 **Multi-Database Support**
-- **SQLite**: Local file-based database (recommended for most servers)
-- **PostgreSQL**: Direct JDBC connections for advanced setups
-- **Supabase**: Cloud REST API for multi-server synchronization
-- **Automatic Fallback**: SQLite backup if cloud databases fail
-
-### ⚡ **Professional Restock Management**
-- **Instant Restock**: `/vtrade instantrestock on` for immediate trade refresh
-- **Custom Intervals**: Set restock times with `/vtrade restocktime <minutes>`
-- **Daily Limits**: Control restocks per day with `/vtrade restocklimit <count>`
-- **Unlimited Mode**: `/vtrade unlimitedrestock on` for no restrictions
-
-### 🎮 **Server Performance Optimized**
-- **Folia Support**: Region-threaded scheduling for optimal performance
-- **Paper/Purpur**: Full API compatibility with latest versions
-- **Thread-Safe**: All operations are concurrency-safe
-- **Memory Efficient**: Minimal server resource usage
-
-### 📊 **Real-Time Trade Analytics**
-- **Trade Statistics**: Monitor villager trade patterns and volumes
-- **Performance Metrics**: Track plugin performance and server health
-- **Dynamic Detection**: Automatically discovers new villager trades
-- **Health Monitoring**: Built-in system monitoring and alerts
-
-### 🎯 **Advanced Trade Enhancement System**
-- **Trade Prerequisites**: Set requirements for unlocking advanced villager trades
-- **Trade Chain Progression**: Create sequential trade unlock systems for villager trading progression
-- **Trade Discovery Mechanics**: Advanced villager trading system with unlockable content
-- **Enhancement Statistics**: Monitor trade enhancement performance and cache metrics
+Villager Trade Manager solves these problems by letting you:
+- Set custom prices for any villager trade
+- Ban unwanted items from appearing in trades
+- Create a consistent, balanced economy that fits your server's needs
 
 ---
 
-## 🎯 Advanced Trade Enhancement Features
+## Quick Start Guide
 
-### Minecraft Villager Trade Prerequisites System
-The advanced trade enhancement system introduces sophisticated villager trade prerequisites that create meaningful progression in Minecraft villager trading. Server administrators can now set specific requirements that players must meet before unlocking advanced villager trades, creating a structured trade progression system that enhances gameplay depth.
+Getting started is simple! Follow these 3 steps:
 
-### Trade Chain Progression Mechanics
-Implement sequential trade unlock systems where completing certain villager trades unlocks access to more advanced trading options. This trade chain progression creates a natural flow of villager trading advancement, encouraging players to engage deeply with the villager economy system.
+### 1. Download and Install
+- Download `Minecraft-Villager-Trade-Manager-11.6.jar` from the releases page
+- Stop your Minecraft server
+- Place the JAR file in your server's `plugins/` folder
+- Start your server (this creates the config files)
 
-### Advanced Villager Trading Discovery
-The trade discovery mechanics allow for dynamic villager trade progression where new trading opportunities become available as players meet specific criteria. This advanced villager trading system supports complex prerequisite chains and multi-stage trade unlocks, providing server owners with powerful tools to create engaging economic progression paths.
+### 2. Basic Setup
+The plugin works out of the box with default settings. Your villagers will now have consistent trades!
 
-### Key Enhancement Features
-- **Prerequisite Types**: Support for multiple prerequisite types including item possession, player level, permission requirements, and custom conditions
-- **Trade Chain Management**: Create and manage complex trade progression chains with configurable unlock requirements
-- **Performance Optimized**: Efficient caching system ensures minimal server impact during trade enhancement operations
-- **Comprehensive Monitoring**: Built-in statistics and monitoring for trade enhancement system performance
+### 3. Try It Out
+Run `/vtrade status` in-game to see that the plugin is working.
+
+**That's it!** Your server now has controlled villager trading.
 
 ---
 
-## 📦 Installation Guide
+## Basic Usage Examples
 
-### System Requirements
-- **Minecraft Version**: 1.20.x - 1.21.x
-- **Java Version**: 17 or higher
-- **Server Software**: Paper, Spigot, Purpur, Folia, or Bukkit
-- **RAM**: Additional 50MB (varies with trade volume)
+Here are the most common things you'll want to do:
 
-### Quick Installation Steps
-
-1. **Download** the plugin JAR file
-2. **Stop** your Minecraft server
-3. **Place** `Minecraft-Villager-Trade-Manager-11.7.jar` in the `plugins/` folder
-4. **Start** your server to generate configuration files
-5. **Configure** `plugins/VillagerTradeManager/config.yml` as needed
-6. **Restart** server or use `/reload` (not recommended for production)
-
-### Verification Commands
-```bash
-# Check plugin status
-/version VillagerTradeManager
-
-# Test basic functionality
+### Check Plugin Status
+```
 /vtrade status
 ```
+Shows if the plugin is working and lists any banned items.
+
+### Set a Custom Price
+```
+/vtrade setprice armorer diamond_leggings 25
+```
+Makes diamond leggings cost 25 emeralds instead of the default price.
+
+### Ban an Overpowered Item
+```
+/vtrade banitem diamond_sword
+```
+Prevents villagers from ever selling diamond swords.
+
+### See What a Villager Sells
+```
+/vtrade inspectvillager
+```
+Look at the nearest villager and see all their current trades.
+
+### List All Trades for a Profession
+```
+/vtrade listtrades armorer
+```
+Shows every possible trade that armorers can offer.
 
 ---
 
-## ⚙️ Configuration Setup
+## Key Features
 
-### Basic Configuration
+### 🎯 Custom Pricing
+- Change the emerald cost for any villager trade
+- Works with all 13 villager professions (armorer, librarian, farmer, etc.)
+- Prices are saved and stay the same after server restarts
+
+### 🚫 Item Banning
+- Completely remove items from villager trades
+- Ban base items (like "diamond_sword") and it automatically bans all enchanted versions
+- Perfect for preventing overpowered items from being too accessible
+
+### 💾 Database Storage
+- Choose between local file storage (SQLite) or cloud databases
+- Trades and settings persist across server restarts
+- Supports large servers with many players
+
+### ⚡ Smart Restocking
+- Control how often villagers refresh their trades
+- Set daily limits on restocking
+- Option for unlimited restocking if you prefer vanilla behavior
+
+### 🎮 Server Compatibility
+- Works on Paper, Spigot, Purpur, Folia, and Bukkit servers
+- Optimized for performance on modern server software
+- Java 17+ required
+
+---
+
+## Advanced Features
+
+### Trade Prerequisites System
+Set requirements that players must meet before certain trades become available:
+- Item possession requirements
+- Player level requirements
+- Permission-based unlocks
+
+### Trade Chain Progression
+Create sequences where completing one trade unlocks access to better trades, encouraging progression through the villager economy.
+
+### Dynamic Trade Discovery
+Advanced system where new trades become available as players explore and complete other trades, adding mystery and discovery to the economy.
+
+### Performance Monitoring
+Built-in metrics and health checks to monitor plugin performance and server impact.
+
+### API Integration
+For developers: Public API for integrating with other plugins, economy systems, and custom features.
+
+---
+
+## Configuration
+
+The plugin creates a `config.yml` file in `plugins/VillagerTradeManager/` when you first run it. Here are the most important settings:
+
+### Basic Settings
 ```yaml
-# Enable/disable villager trade management
-settings:
+# Enable/disable the plugin
+core:
   trade_management_enabled: true
 
-# Choose your database type
-database:
-  type: "sqlite"  # Options: sqlite, supabase, postgresql
-
-# Restock system settings
-custom_restock_enabled: false
-restock_interval_minutes: 30
-restock_limit_per_day: 3
-unlimited_restock: false
-instant_restock_enabled: false
-```
-
-### Database Configuration Examples
-
-#### SQLite (Recommended)
-```yaml
+# Choose your database (sqlite is recommended for most servers)
 database:
   type: "sqlite"
-  sqlite:
-    file: "villager_trade_data.db"
+
+# Control villager restocking
+economy:
+  custom_restock_enabled: false  # Set to true to control restocking
+  restock_interval_minutes: 30   # How often trades refresh
+  restock_limit_per_day: 3       # Daily restock limit
 ```
 
-#### PostgreSQL (Advanced)
+### Item Banning
 ```yaml
-database:
-  type: "postgresql"
-  postgresql:
-    host: "your-host"
-    port: 5432
-    database: "your-database"
-    username: "your-username"
-    password: "your-password"
+# Ban unwanted items from all villager trades
+items:
+  banned_items:
+    - "diamond_sword"
+    - "enchanted_golden_apple"
 ```
 
-#### Supabase (Cloud)
+### Performance Settings (for advanced users)
 ```yaml
-database:
-  type: "supabase"
-  supabase:
-    url: "https://your-project.supabase.co"
-    apiKey: "your-anon-key"
-    serviceKey: "your-service-key"
+performance:
+  trade_monitor_frequency: 120  # How often to check trades (in ticks)
+  villager_scan_radius: 32      # How far to scan for villagers
 ```
+
+**Tip:** Most servers work fine with the default settings. Only change performance settings if you have lag issues.
 
 ---
 
-## 🖥️ Complete Command Reference
+## Commands Reference
 
-### Main Control Commands
+### Main Commands
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/vtrade on/off` | Enable/disable villager trade management | `/vtrade on` |
-| `/vtrade status` | Show current settings and banned items | `/vtrade status` |
-| `/vtrade reload` | Reload configuration (use with caution) | `/vtrade reload` |
+| `/vtrade on/off` | Turn the plugin on or off | `/vtrade on` |
+| `/vtrade status` | Check plugin status and banned items | `/vtrade status` |
+| `/vtrade reload` | Reload configuration (use carefully) | `/vtrade reload` |
 
-### Trade Pricing Commands
+### Pricing Commands
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/vtrade setprice <profession> <item> <cost>` | Set custom price for any trade | `/vtrade setprice armorer diamond_leggings 30` |
+| `/vtrade setprice <profession> <item> <cost>` | Set custom price for a trade | `/vtrade setprice armorer diamond_leggings 25` |
 | `/vtrade resetprice <profession> <trade>` | Reset trade to default price | `/vtrade resetprice armorer armorer_l4_emerald_13_diamond_boots_1` |
-| `/vtrade listtrades <profession>` | List all trades for a profession | `/vtrade listtrades armorer` |
+| `/vtrade listtrades <profession>` | Show all trades for a profession | `/vtrade listtrades armorer` |
 
 ### Item Banning Commands
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/vtrade banitem <item>` | Ban item from all villager trades | `/vtrade banitem diamond_sword` |
-| `/vtrade unbanitem <item>` | Allow item in villager trades | `/vtrade unbanitem diamond_sword` |
-| `/vtrade listbanneditems` | Show all currently banned items | `/vtrade listbanneditems` |
+| `/vtrade banitem <item>` | Ban item from all trades | `/vtrade banitem diamond_sword` |
+| `/vtrade unbanitem <item>` | Allow item in trades again | `/vtrade unbanitem diamond_sword` |
+| `/vtrade listbanneditems` | Show all banned items | `/vtrade listbanneditems` |
 
-### Restock Management Commands
+### Restock Commands
 | Command | Description | Example |
 |---------|-------------|---------|
-| `/vtrade restock on/off` | Enable custom restock system | `/vtrade restock on` |
+| `/vtrade restock on/off` | Enable custom restocking | `/vtrade restock on` |
 | `/vtrade restocktime <minutes>` | Set restock interval | `/vtrade restocktime 45` |
 | `/vtrade restocklimit <count>` | Set daily restock limit | `/vtrade restocklimit 5` |
-| `/vtrade unlimitedrestock on/off` | Toggle unlimited restocks | `/vtrade unlimitedrestock on` |
-| `/vtrade instantrestock on/off` | Enable instant restock | `/vtrade instantrestock on` |
+| `/vtrade unlimitedrestock on/off` | Allow unlimited restocking | `/vtrade unlimitedrestock on` |
 
 ### Analysis Commands
 | Command | Description | Example |
 |---------|-------------|---------|
 | `/vtrade analyzetrades` | Show trade statistics | `/vtrade analyzetrades` |
-| `/vtrade inspectvillager` | Analyze nearest villager's trades | `/vtrade inspectvillager` |
+| `/vtrade inspectvillager` | Analyze nearest villager | `/vtrade inspectvillager` |
 
 ### Advanced Commands
 | Command | Description | Example |
 |---------|-------------|---------|
 | `/vtrade exporttrades json/yaml` | Export trade configuration | `/vtrade exporttrades json` |
-| `/vtrade tradedetection on/off/status` | Control dynamic trade detection | `/vtrade tradedetection status` |
-| `/vtrade cleardynamictrades` | Clear old dynamic trade data | `/vtrade cleardynamictrades` |
-
-### Trade Enhancement Commands
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/vtrade addprerequisite <tradeId> <type> <value> [description]` | Add prerequisite for trade unlock | `/vtrade addprerequisite armorer_diamond_leggings item diamond 5` |
-| `/vtrade removeprerequisite <prerequisiteId>` | Remove trade prerequisite | `/vtrade removeprerequisite prereq_123` |
-| `/vtrade listprerequisites <tradeId>` | List prerequisites for a trade | `/vtrade listprerequisites armorer_diamond_leggings` |
-| `/vtrade addchain <parentTrade> <childTrade> [completions]` | Create trade progression chain | `/vtrade addchain armorer_iron_leggings armorer_diamond_leggings 10` |
-| `/vtrade removechain <parentTrade> <childTrade>` | Remove trade chain | `/vtrade removechain armorer_iron_leggings armorer_diamond_leggings` |
-| `/vtrade listchains` | List all trade chains | `/vtrade listchains` |
-| `/vtrade enhancementstats` | View enhancement system statistics | `/vtrade enhancementstats` |
+| `/vtrade tradedetection on/off/status` | Control trade detection | `/vtrade tradedetection status` |
 
 ---
 
-## 💾 Database Options
+## Troubleshooting
 
-### SQLite Database (Recommended)
-- **Best for**: Most Minecraft servers
-- **Zero Configuration**: Works out of the box
-- **Local Storage**: File-based database
-- **Performance**: Excellent for typical server loads
-- **Backup**: Easy file-based backups
+### Plugin Won't Load
+**Problem:** Server says "Could not load plugin"
 
-### PostgreSQL Database (Advanced)
-- **Best for**: Large servers and advanced setups
-- **Direct Connection**: JDBC-based database access
-- **Cloud Compatible**: Works with AWS RDS, Google Cloud SQL
-- **Multi-Server**: Can be shared across multiple servers
-- **Performance**: Optimized for high-volume trade data
+**Solutions:**
+- Make sure you're using Java 17 or higher
+- Check that the JAR file is in the `plugins/` folder
+- Verify you're using a compatible Minecraft version (1.20.x - 1.21.x)
 
-### Supabase Database (Cloud)
-- **Best for**: Multi-server networks
-- **REST API**: Cloud-based database access
-- **Real-time Sync**: Automatic data synchronization
-- **Managed Service**: No server maintenance required
-- **Scalability**: Handles growing server networks
+### Commands Don't Work
+**Problem:** `/vtrade` commands show "Unknown command"
 
----
+**Solutions:**
+- Check server console for errors when the plugin loads
+- Make sure you have the `villagertrade.manage` permission (or OP status)
+- Try `/vtrade status` first to see if the plugin is enabled
 
-## 🔧 Advanced Features
+### Database Connection Failed
+**Problem:** Plugin shows database errors
 
-### Item Banning Examples
-```bash
-# Ban overpowered items
-/vtrade banitem diamond_sword
-/vtrade banitem enchanted_golden_apple
+**Solutions:**
+- For SQLite (default): Usually works automatically
+- For cloud databases: Check your connection settings in `config.yml`
+- The plugin will automatically fall back to SQLite if cloud databases fail
 
-# Check what's banned
-/vtrade listbanneditems
+### Server Lag
+**Problem:** Server performance decreased after installing
 
-# Allow items again
-/vtrade unbanitem diamond_sword
-```
+**Solutions:**
+- Increase `trade_monitor_frequency` in config (higher numbers = less checking)
+- Decrease `villager_scan_radius` if you have many villagers
+- Consider using Folia server software for better performance
 
-### Custom Pricing Examples
-```bash
-# Simple format (recommended)
-/vtrade setprice armorer diamond_leggings 25
-/vtrade setprice librarian protection_4 30
-/vtrade setprice farmer emerald 2
+### Trades Not Changing
+**Problem:** Custom prices or bans aren't working
 
-# Universal format (advanced)
-/vtrade setprice armorer armorer_l4_emerald_13_diamond_boots_1 15 20
+**Solutions:**
+- Run `/vtrade status` to verify the plugin is enabled
+- Check that you're using the correct item/profession names
+- Try restarting the server (some changes need a restart)
 
-# Legacy format (enchantments)
-/vtrade setprice efficiency 5 45
-```
-
-### API Integration for Developers
-
-#### Vault Economy Integration
-```java
-VillagerTradeAPI api = VillagerTradeAPI.getInstance();
-if (api != null && api.isEconomyEnabled()) {
-    // Check player balance
-    double balance = api.getPlayerBalance(player);
-
-    // Charge for trade
-    boolean success = api.chargePlayer(player, 10.0);
-}
-```
-
-#### External Hook System
-```java
-// Register trade completion hooks
-api.registerTradeHook(eventData -> {
-    Player player = eventData.getPlayer();
-    Villager villager = eventData.getVillager();
-    ItemStack result = eventData.getResult();
-
-    // Custom trade logic
-    player.sendMessage("Trade completed!");
-});
-```
+### Need More Help?
+- Check the server console for detailed error messages
+- Join our Discord community for support
+- Create an issue on GitHub with your server log
 
 ---
 
-## 🔧 Troubleshooting Guide
+## Version History
 
-### Common Issues & Solutions
+### V11.7 (Latest) - Trade Enhancement Features
+- **Trade Prerequisites**: Set requirements for unlocking advanced trades
+- **Trade Chains**: Create sequential trade progression systems
+- **Trade Discovery**: Advanced mechanics for discovering new trades
+- **Enhancement Statistics**: Monitor trade enhancement performance
 
-#### Plugin Won't Load
-**Error**: `Could not load plugin`
-**Solution**: Ensure Java 17+ and compatible Minecraft version
+### V11.6 - Critical Stability Fixes
+- **Fixed Loading Issues**: Resolved NoClassDefFoundError preventing plugin startup
+- **Database Fixes**: Fixed async operation failures in trade management
+- **Command Improvements**: Fixed tab completion duplicates
+- **Performance**: Implemented HikariCP connection pooling for better stability
 
-#### Database Connection Failed
-**Error**: `Failed to establish database connection`
-**Solutions**:
-- Check database credentials
-- Verify network connectivity for cloud databases
-- Plugin automatically falls back to SQLite
+### V11.5 - API Integration
+- **Vault Economy**: Integration with economy plugins
+- **External Hooks**: API for other plugins to interact with trades
+- **PostgreSQL Support**: Direct database connections (advanced users)
 
-#### Commands Not Working
-**Error**: `/vtrade: Unknown command`
-**Solution**: Check server logs for permission errors
+### V11.0 - Major Update
+- **Item Banning**: Ban any items from villager trades
+- **PostgreSQL**: Direct database support for large servers
+- **Enhanced Commands**: Better error messages and tab completion
 
-#### High Server CPU Usage
-**Solutions**:
-- Reduce `trade_monitor_frequency` in config
-- Decrease `villager_scan_radius`
-- Consider Folia for better performance
-
-### Debug Configuration
-```yaml
-logging:
-  debug_database: true
-  debug_trades: true
-  debug_restock: true
-```
-
-### Performance Tuning
-```yaml
-performance:
-  trade_monitor_frequency: 60  # Ticks between checks
-  villager_scan_radius: 32     # Blocks to scan
-```
+### V10.x - Previous Versions
+- Universal trade pricing for all professions
+- Folia compatibility and performance optimizations
+- Advanced restock system with instant restock
+- Dynamic trade detection and storage
 
 ---
 
-## 📊 Monitoring & Metrics
+**Ready to take control of your server's villager economy?** Download Villager Trade Manager today and create the perfect trading experience for your players!
 
-### Health Check Endpoints
-- **HTTP Endpoint**: `http://localhost:8080/health` (if enabled)
-- **Automatic Monitoring**: System health checks every 30 seconds
-- **Performance Metrics**: CPU, memory, and trade statistics
-
-### Prometheus Integration
-```yaml
-metrics:
-  enabled: true
-  prometheus:
-    enabled: true
-```
-
----
-
-## 🤝 Support & Community
-
-### Getting Help
-- **Documentation**: Complete usage guide in repository
-- **Bug Reports**: Submit detailed issues on GitHub
-- **Community**: Join our Discord for community support
-- **Compatibility**: Minecraft 1.20.x - 1.21.x, Java 17+
-
-### System Requirements Summary
-- **RAM**: +50MB (varies with trade volume)
-- **CPU**: Minimal server impact
-- **Storage**: ~1MB for SQLite database
-- **Network**: Required only for cloud databases
-
----
-
-## 📈 Version History
-
-### V11.7 (Latest) - Advanced Trade Enhancement Features
-- 🎯 **Trade Prerequisites System** - Set requirements for villager trades to unlock
-- 🔗 **Trade Chain Progression** - Create sequential trade unlock systems
-- 🔍 **Trade Discovery Mechanics** - Advanced villager trading progression system
-- 📊 **Enhancement Statistics** - Monitor trade enhancement performance
-- 🏗️ **Enhanced Command System** - New commands for managing trade enhancements
-
-### V11.6 - Critical Fixes & Performance
-- 🐛 **Fixed NoClassDefFoundError** preventing plugin loading
-- 🔧 **Resolved database operation failures** in async operations
-- 💾 **Implemented HikariCP connection pooling** for better performance
-- 🖥️ **Fixed command tab completion** duplicates
-- 📊 **Enhanced error handling** with improved exception hierarchy
-- 🏗️ **Code optimization** with dead code removal and package streamlining
-
-### V11.5 - API Integration Points
-- 🔌 **Vault economy integration** for server economies
-- 🎣 **External hook system** for trade events
-- 📡 **Public API** for programmatic access
-- 🎯 **Custom events** for external plugins
-- 🧪 **Comprehensive testing** for new features
-
-### V11.0 - Major Feature Update
-- ✅ **Item banning system** - Ban items from all villager trades
-- ✅ **PostgreSQL support** - Direct database connections
-- ✅ **Enhanced commands** - Better tab completion and error messages
-- ✅ **Bug fixes** - Resolved Supabase and database issues
-
----
-
-## 📜 License
-
-**MIT License** - Free for personal and commercial use with proper attribution.
-
----
-
-## 🎮 Perfect for Minecraft Servers
-
-**Villager Trade Manager V11.7** gives you complete control over your server's villager economy. Whether you're running an economy-focused server, managing a large network, or just want to balance villager trades perfectly - this plugin delivers professional-grade villager trade management for Minecraft servers.
-
-**Ready to master your villager trading system? Download Villager Trade Manager today!**
+*Free for personal and commercial use under MIT License*
