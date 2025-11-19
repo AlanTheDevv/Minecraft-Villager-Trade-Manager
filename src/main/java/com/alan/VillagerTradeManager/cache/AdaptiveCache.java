@@ -3,22 +3,18 @@ package com.alan.VillagerTradeManager.cache;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-
 
 public class AdaptiveCache<K, V> {
 
     private final CacheMetrics metrics;
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
-    
     private final Map<K, CacheEntry<V>> cache = new ConcurrentHashMap<>();
     private final Map<K, Long> accessTimes = new ConcurrentHashMap<>();
     private final Map<K, AtomicInteger> accessFrequencies = new ConcurrentHashMap<>();
 
-    
     private volatile int minSize;
     private volatile int maxSize;
     private volatile int currentMaxSize;
@@ -26,18 +22,15 @@ public class AdaptiveCache<K, V> {
     private final double targetHitRate;
     private final double sizeAdjustmentFactor;
 
-    
     private volatile long lastSizeAdjustment = System.currentTimeMillis();
     private volatile double currentHitRate = 0.0;
     private volatile boolean adaptiveSizingEnabled = true;
 
-    
     private static final double FREQUENCY_WEIGHT = 0.6;
     private static final double RECENCY_WEIGHT = 0.4;
-    private static final int MIN_SIZE_ADJUSTMENT_INTERVAL = 30000; 
-    private static final double HIT_RATE_IMPROVEMENT_THRESHOLD = 2.0; 
+    private static final int MIN_SIZE_ADJUSTMENT_INTERVAL = 30000;
+    private static final double HIT_RATE_IMPROVEMENT_THRESHOLD = 2.0;
 
-    
     private static class CacheEntry<V> {
         final V value;
         final long creationTime;
@@ -57,24 +50,21 @@ public class AdaptiveCache<K, V> {
         }
     }
 
-    
     public AdaptiveCache(int initialMinSize, int initialMaxSize, double targetHitRate,
-                        long sizeAdjustmentIntervalMs, double sizeAdjustmentFactor) {
+            long sizeAdjustmentIntervalMs, double sizeAdjustmentFactor) {
         this.minSize = initialMinSize;
         this.maxSize = initialMaxSize;
         this.currentMaxSize = initialMaxSize;
         this.targetHitRate = targetHitRate;
         this.sizeAdjustmentIntervalMs = Math.max(sizeAdjustmentIntervalMs, MIN_SIZE_ADJUSTMENT_INTERVAL);
-        this.sizeAdjustmentFactor = Math.max(0.1, Math.min(sizeAdjustmentFactor, 0.5)); 
+        this.sizeAdjustmentFactor = Math.max(0.1, Math.min(sizeAdjustmentFactor, 0.5));
         this.metrics = new CacheMetrics();
     }
 
-    
     public AdaptiveCache(int initialMaxSize) {
         this(Math.max(10, initialMaxSize / 10), initialMaxSize, 85.0, 60000, 0.2);
     }
 
-    
     public V get(K key) {
         long startTime = System.nanoTime();
 
@@ -99,11 +89,9 @@ public class AdaptiveCache<K, V> {
         }
     }
 
-    
     public void put(K key, V value) {
         lock.writeLock().lock();
         try {
-            
             if (cache.size() >= currentMaxSize && !cache.containsKey(key)) {
                 performEviction();
             }
@@ -120,14 +108,12 @@ public class AdaptiveCache<K, V> {
             metrics.updateSize(cache.size());
             updateMemoryUsage();
 
-            
             checkAdaptiveSizing();
         } finally {
             lock.writeLock().unlock();
         }
     }
 
-    
     public V remove(K key) {
         lock.writeLock().lock();
         try {
@@ -145,27 +131,22 @@ public class AdaptiveCache<K, V> {
         }
     }
 
-    
     public boolean containsKey(K key) {
         return cache.containsKey(key);
     }
 
-    
     public int size() {
         return cache.size();
     }
 
-    
     public int getMaxSize() {
         return currentMaxSize;
     }
 
-    
     public CacheMetrics getMetrics() {
         return metrics;
     }
 
-    
     public void clear() {
         lock.writeLock().lock();
         try {
@@ -179,39 +160,60 @@ public class AdaptiveCache<K, V> {
         }
     }
 
-    
     private void performEviction() {
         long startTime = System.nanoTime();
 
-        
-        List<Map.Entry<K, Double>> evictionCandidates = new ArrayList<>();
+        int evictionsNeeded = Math.max(1, cache.size() - currentMaxSize + 1);
+
+        // Optimization: Use a PriorityQueue to keep track of the worst candidates found
+        // so far.
+        // We want to evict items with the LOWEST scores.
+        // The PriorityQueue should keep the 'evictionsNeeded' items with the lowest
+        // scores.
+        // To do this efficiently, we use a Max-Heap of size 'evictionsNeeded'.
+        // If we find an item with a score LOWER than the MAX in the heap, we replace
+        // the max with the new item.
+        // This ensures the heap always contains the items with the lowest scores we've
+        // seen.
+        PriorityQueue<Map.Entry<K, Double>> evictionCandidates = new PriorityQueue<>(
+                evictionsNeeded + 1,
+                (e1, e2) -> Double.compare(e2.getValue(), e1.getValue()) // Max heap based on score
+        );
 
         long currentTime = System.currentTimeMillis();
+        int sampleSize = 0;
+        // Optimization: Don't iterate the entire cache if it's large. Sample a subset.
+        // 50 samples or 5x needed evictions, whichever is larger, but capped at cache
+        // size.
+        int maxSamples = Math.min(cache.size(), Math.max(50, evictionsNeeded * 5));
+
         for (Map.Entry<K, CacheEntry<V>> cacheEntry : cache.entrySet()) {
             K key = cacheEntry.getKey();
             CacheEntry<V> entry = cacheEntry.getValue();
 
-            
             long timeSinceAccess = currentTime - entry.lastAccessTime;
             double recencyScore = Math.max(0, 1.0 - (timeSinceAccess / (double) sizeAdjustmentIntervalMs));
 
-            
             int frequency = accessFrequencies.getOrDefault(key, new AtomicInteger(0)).get();
-            double frequencyScore = Math.min(1.0, frequency / 100.0); 
+            double frequencyScore = Math.min(1.0, frequency / 100.0);
 
-            
             double combinedScore = (FREQUENCY_WEIGHT * frequencyScore) + (RECENCY_WEIGHT * recencyScore);
 
-            evictionCandidates.add(new AbstractMap.SimpleEntry<>(key, combinedScore));
+            evictionCandidates.offer(new AbstractMap.SimpleEntry<>(key, combinedScore));
+
+            if (evictionCandidates.size() > evictionsNeeded) {
+                evictionCandidates.poll(); // Remove the one with the highest score (least likely to be evicted)
+            }
+
+            sampleSize++;
+            if (sampleSize >= maxSamples) {
+                break;
+            }
         }
 
-        
-        evictionCandidates.sort(Map.Entry.comparingByValue());
-
-        
-        int evictionsNeeded = Math.max(1, cache.size() - currentMaxSize + 1);
-        for (int i = 0; i < evictionsNeeded && i < evictionCandidates.size(); i++) {
-            K keyToEvict = evictionCandidates.get(i).getKey();
+        // The PQ now contains the items with the lowest scores found in the sample.
+        for (Map.Entry<K, Double> candidate : evictionCandidates) {
+            K keyToEvict = candidate.getKey();
             cache.remove(keyToEvict);
             accessTimes.remove(keyToEvict);
             accessFrequencies.remove(keyToEvict);
@@ -222,29 +224,27 @@ public class AdaptiveCache<K, V> {
         metrics.updateSize(cache.size());
     }
 
-    
     private void checkAdaptiveSizing() {
-        if (!adaptiveSizingEnabled) return;
+        if (!adaptiveSizingEnabled)
+            return;
 
         long currentTime = System.currentTimeMillis();
-        if (currentTime - lastSizeAdjustment < sizeAdjustmentIntervalMs) return;
+        if (currentTime - lastSizeAdjustment < sizeAdjustmentIntervalMs)
+            return;
 
-        
         double newHitRate = metrics.getHitRate();
         double hitRateChange = newHitRate - currentHitRate;
 
-        
-        if (metrics.getSnapshot().totalRequests < 100) return;
+        if (metrics.getSnapshot().totalRequests < 100)
+            return;
 
         int newMaxSize = currentMaxSize;
 
         if (hitRateChange > HIT_RATE_IMPROVEMENT_THRESHOLD) {
-            
             if (newHitRate >= targetHitRate) {
                 newMaxSize = (int) Math.min(maxSize, currentMaxSize * (1.0 + sizeAdjustmentFactor));
             }
         } else if (hitRateChange < -HIT_RATE_IMPROVEMENT_THRESHOLD) {
-            
             if (newHitRate < targetHitRate) {
                 newMaxSize = (int) Math.max(minSize, currentMaxSize * (1.0 - sizeAdjustmentFactor));
             }
@@ -255,7 +255,6 @@ public class AdaptiveCache<K, V> {
             lastSizeAdjustment = currentTime;
             metrics.recordSizeAdjustment();
 
-            
             if (cache.size() > currentMaxSize) {
                 performEviction();
             }
@@ -264,26 +263,21 @@ public class AdaptiveCache<K, V> {
         currentHitRate = newHitRate;
     }
 
-    
     private void updateMemoryUsage() {
-        
         long estimatedBytes = cache.size() * 1024L;
         metrics.updateMemoryUsage(estimatedBytes);
     }
 
-    
     public void setAdaptiveSizingEnabled(boolean enabled) {
         this.adaptiveSizingEnabled = enabled;
     }
 
-    
     public void setSizeBounds(int minSize, int maxSize) {
         this.minSize = Math.max(1, minSize);
         this.maxSize = Math.max(minSize, maxSize);
         this.currentMaxSize = Math.min(Math.max(currentMaxSize, minSize), maxSize);
     }
 
-    
     public Map<String, Object> getStatistics() {
         CacheMetrics.CacheMetricsSnapshot snapshot = metrics.getSnapshot();
         Map<String, Object> stats = new HashMap<>();

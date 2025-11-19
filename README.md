@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Java 17+](https://img.shields.io/badge/Java-17+-red.svg)](https://adoptium.net/)
 
-**Complete Control Over Minecraft Villager Trades** - Customize villager trading prices, ban unwanted items, and create the perfect server economy. The ultimate villager trade management plugin for Minecraft servers.
+**Complete Control Over Minecraft Villager Trades** - Customize villager trading prices, ban unwanted items, and create the perfect server economy. Advanced villager trading system with trade prerequisites, progression chains, and discovery mechanics for enhanced Minecraft server gameplay.
 
 ## 🔥 Why Choose Villager Trade Manager?
 
@@ -17,6 +17,7 @@
 - **💾 Multi-Database Support** - SQLite, PostgreSQL, and cloud databases
 - **⚡ Advanced Restock System** - Instant trade refresh and custom intervals
 - **🎮 Multi-Platform Compatible** - Works on Paper, Spigot, Purpur, Folia, and Bukkit
+- **🔗 Trade Enhancement System** - Advanced villager trading with prerequisites and progression chains
 
 ---
 
@@ -71,6 +72,31 @@
 - **Dynamic Detection**: Automatically discovers new villager trades
 - **Health Monitoring**: Built-in system monitoring and alerts
 
+### 🎯 **Advanced Trade Enhancement System**
+- **Trade Prerequisites**: Set requirements for unlocking advanced villager trades
+- **Trade Chain Progression**: Create sequential trade unlock systems for villager trading progression
+- **Trade Discovery Mechanics**: Advanced villager trading system with unlockable content
+- **Enhancement Statistics**: Monitor trade enhancement performance and cache metrics
+
+---
+
+## 🎯 Advanced Trade Enhancement Features
+
+### Minecraft Villager Trade Prerequisites System
+The advanced trade enhancement system introduces sophisticated villager trade prerequisites that create meaningful progression in Minecraft villager trading. Server administrators can now set specific requirements that players must meet before unlocking advanced villager trades, creating a structured trade progression system that enhances gameplay depth.
+
+### Trade Chain Progression Mechanics
+Implement sequential trade unlock systems where completing certain villager trades unlocks access to more advanced trading options. This trade chain progression creates a natural flow of villager trading advancement, encouraging players to engage deeply with the villager economy system.
+
+### Advanced Villager Trading Discovery
+The trade discovery mechanics allow for dynamic villager trade progression where new trading opportunities become available as players meet specific criteria. This advanced villager trading system supports complex prerequisite chains and multi-stage trade unlocks, providing server owners with powerful tools to create engaging economic progression paths.
+
+### Key Enhancement Features
+- **Prerequisite Types**: Support for multiple prerequisite types including item possession, player level, permission requirements, and custom conditions
+- **Trade Chain Management**: Create and manage complex trade progression chains with configurable unlock requirements
+- **Performance Optimized**: Efficient caching system ensures minimal server impact during trade enhancement operations
+- **Comprehensive Monitoring**: Built-in statistics and monitoring for trade enhancement system performance
+
 ---
 
 ## 📦 Installation Guide
@@ -85,7 +111,7 @@
 
 1. **Download** the plugin JAR file
 2. **Stop** your Minecraft server
-3. **Place** `Minecraft-Villager-Trade-Manager-11.6.jar` in the `plugins/` folder
+3. **Place** `Minecraft-Villager-Trade-Manager-11.7.jar` in the `plugins/` folder
 4. **Start** your server to generate configuration files
 5. **Configure** `plugins/VillagerTradeManager/config.yml` as needed
 6. **Restart** server or use `/reload` (not recommended for production)
@@ -199,6 +225,17 @@ database:
 | `/vtrade exporttrades json/yaml` | Export trade configuration | `/vtrade exporttrades json` |
 | `/vtrade tradedetection on/off/status` | Control dynamic trade detection | `/vtrade tradedetection status` |
 | `/vtrade cleardynamictrades` | Clear old dynamic trade data | `/vtrade cleardynamictrades` |
+
+### Trade Enhancement Commands
+| Command | Description | Example |
+|---------|-------------|---------|
+| `/vtrade addprerequisite <tradeId> <type> <value> [description]` | Add prerequisite for trade unlock | `/vtrade addprerequisite armorer_diamond_leggings item diamond 5` |
+| `/vtrade removeprerequisite <prerequisiteId>` | Remove trade prerequisite | `/vtrade removeprerequisite prereq_123` |
+| `/vtrade listprerequisites <tradeId>` | List prerequisites for a trade | `/vtrade listprerequisites armorer_diamond_leggings` |
+| `/vtrade addchain <parentTrade> <childTrade> [completions]` | Create trade progression chain | `/vtrade addchain armorer_iron_leggings armorer_diamond_leggings 10` |
+| `/vtrade removechain <parentTrade> <childTrade>` | Remove trade chain | `/vtrade removechain armorer_iron_leggings armorer_diamond_leggings` |
+| `/vtrade listchains` | List all trade chains | `/vtrade listchains` |
+| `/vtrade enhancementstats` | View enhancement system statistics | `/vtrade enhancementstats` |
 
 ---
 
@@ -362,7 +399,14 @@ metrics:
 
 ## 📈 Version History
 
-### V11.6 (Latest) - Critical Fixes & Performance
+### V11.7 (Latest) - Advanced Trade Enhancement Features
+- 🎯 **Trade Prerequisites System** - Set requirements for villager trades to unlock
+- 🔗 **Trade Chain Progression** - Create sequential trade unlock systems
+- 🔍 **Trade Discovery Mechanics** - Advanced villager trading progression system
+- 📊 **Enhancement Statistics** - Monitor trade enhancement performance
+- 🏗️ **Enhanced Command System** - New commands for managing trade enhancements
+
+### V11.6 - Critical Fixes & Performance
 - 🐛 **Fixed NoClassDefFoundError** preventing plugin loading
 - 🔧 **Resolved database operation failures** in async operations
 - 💾 **Implemented HikariCP connection pooling** for better performance
@@ -393,6 +437,6 @@ metrics:
 
 ## 🎮 Perfect for Minecraft Servers
 
-**Villager Trade Manager V11.6** gives you complete control over your server's villager economy. Whether you're running an economy-focused server, managing a large network, or just want to balance villager trades perfectly - this plugin delivers professional-grade villager trade management for Minecraft servers.
+**Villager Trade Manager V11.7** gives you complete control over your server's villager economy. Whether you're running an economy-focused server, managing a large network, or just want to balance villager trades perfectly - this plugin delivers professional-grade villager trade management for Minecraft servers.
 
 **Ready to master your villager trading system? Download Villager Trade Manager today!**

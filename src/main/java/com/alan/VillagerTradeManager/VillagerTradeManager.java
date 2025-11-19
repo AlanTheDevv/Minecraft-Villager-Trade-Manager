@@ -20,6 +20,7 @@ import com.alan.VillagerTradeManager.services.TradeCompletionService;
 import com.alan.VillagerTradeManager.services.PerformanceMonitorService;
 import com.alan.VillagerTradeManager.services.VillagerLevelService;
 import com.alan.VillagerTradeManager.services.ReputationService;
+import com.alan.VillagerTradeManager.services.TradeEnhancementService;
 import com.alan.VillagerTradeManager.hooks.TradeHookManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -44,6 +45,7 @@ public final class VillagerTradeManager extends JavaPlugin {
     private VillagerLevelService villagerLevelService;
     private ReputationService reputationService;
     private TradeHookManager tradeHookManager;
+    private TradeEnhancementService tradeEnhancementService;
     private CustomEventListener customEventListener;
     private MetricsService metricsService;
     private HealthCheckService healthCheckService;
@@ -53,7 +55,10 @@ public final class VillagerTradeManager extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        
+        // Initialize static registries
+        com.alan.VillagerTradeManager.services.TradeRegistry.initialize();
+        com.alan.VillagerTradeManager.services.SimpleTradeMapper.initialize();
+
         initializePlatform();
         initializeConfiguration();
         initializeDatabaseSystems();
@@ -68,13 +73,11 @@ public final class VillagerTradeManager extends JavaPlugin {
         logStartupComplete();
     }
 
-    
     private void initializePlatform() {
         platformService = new PlatformService(this);
         taskScheduler = platformService.getScheduler();
     }
 
-    
     private void initializeConfiguration() {
         pricesFile = new File(getDataFolder(), "prices.dat");
         getDataFolder().mkdirs();
@@ -82,7 +85,6 @@ public final class VillagerTradeManager extends JavaPlugin {
         reloadConfig();
     }
 
-    
     private void initializeDatabaseSystems() {
         try {
             databaseManager = new DatabaseManager(this);
@@ -100,7 +102,6 @@ public final class VillagerTradeManager extends JavaPlugin {
         initializeSchema();
     }
 
-    
     private void initializeCoreServices() {
         performanceMonitorService = new PerformanceMonitorService(this, taskScheduler);
         if (getConfig().getBoolean("logging.startup_verbose", false)) {
@@ -108,14 +109,14 @@ public final class VillagerTradeManager extends JavaPlugin {
         }
     }
 
-    
     private void initializeDynamicTradeServices() {
         try {
-            dynamicTradeStorageService = new DynamicTradeStorageService(this, databaseManager.getProvider(), databaseService);
+            dynamicTradeStorageService = new DynamicTradeStorageService(this, databaseManager.getProvider(),
+                    databaseService);
             tradeCompletionService = new TradeCompletionService(this,
-                new com.alan.VillagerTradeManager.services.TradeRegistry(),
-                new com.alan.VillagerTradeManager.services.SimpleTradeMapper(),
-                dynamicTradeStorageService);
+                    new com.alan.VillagerTradeManager.services.TradeRegistry(),
+                    new com.alan.VillagerTradeManager.services.SimpleTradeMapper(),
+                    dynamicTradeStorageService);
 
             tradeCompletionService.refreshCache();
             if (getConfig().getBoolean("logging.startup_verbose", false)) {
@@ -127,25 +128,24 @@ public final class VillagerTradeManager extends JavaPlugin {
         }
     }
 
-    
     private void initializeBusinessServices() {
         stockService = new StockService(this, databaseService, settingsService);
         reputationService = new ReputationService(this, databaseService);
         tradeHookManager = new TradeHookManager(this);
-        tradeService = new TradeService(this, settingsService, dynamicTradeStorageService, performanceMonitorService, stockService, reputationService);
+        tradeService = new TradeService(this, settingsService, dynamicTradeStorageService, performanceMonitorService,
+                stockService, reputationService);
         restockService = new RestockService(this, databaseService, settingsService);
         villagerLevelService = new VillagerLevelService(this, databaseService);
+        tradeEnhancementService = new TradeEnhancementService(this, databaseService, settingsService, reputationService, tradeService);
         customEventListener = new CustomEventListener(this);
     }
 
-    
     private void initializeMetricsAndMonitoring() {
         try {
             metricsService = new MetricsService(this);
             healthCheckService = new HealthCheckService(this, metricsService);
             metricsEndpoint = new MetricsEndpoint(this, metricsService, healthCheckService);
 
-            
             metricsEndpoint.initialize();
 
             if (getConfig().getBoolean("logging.startup_verbose", false)) {
@@ -157,16 +157,15 @@ public final class VillagerTradeManager extends JavaPlugin {
         }
     }
 
-    
     private void loadPluginData() {
         loadCustomPricesFromFile();
 
     }
 
-    
     private void registerEventHandlers() {
         getServer().getPluginManager().registerEvents(
-            new VillagerTradeListener(this, tradeService, restockService, platformService, reputationService), this);
+                new VillagerTradeListener(this, tradeService, restockService, platformService, reputationService),
+                this);
 
         // Register custom event listener for API events
         if (customEventListener != null) {
@@ -175,41 +174,58 @@ public final class VillagerTradeManager extends JavaPlugin {
 
     }
 
-    
     private void registerCommands() {
         getCommand("vtrade").setExecutor(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
-        getCommand("vtrade").setTabCompleter(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
+        getCommand("vtrade")
+                .setTabCompleter(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
     }
 
-    
     private void startMonitoringTasks() {
         startTradeMonitor();
         startRestockMonitor();
         startStockRestockMonitor();
-        startWanderingTraderMonitor();
+        startDynamicTradeCacheCleanup();
+        startDynamicTradeCacheCleanup();
     }
 
-    
+    /**
+     * Start periodic cleanup of DynamicTradeDetector caches.
+     * Runs every 30 minutes (36,000 ticks) to prevent memory accumulation.
+     */
+    private void startDynamicTradeCacheCleanup() {
+        if (tradeService != null && tradeService.getDynamicTradeDetector() != null) {
+            taskScheduler.runAsyncRepeating(() -> {
+                try {
+                    tradeService.getDynamicTradeDetector().cleanupExpiredCache();
+                    if (getConfig().getBoolean("logging.cache_cleanup", false)) {
+                        getLogger().info("Dynamic trade cache cleanup completed");
+                    }
+                } catch (Exception e) {
+                    getLogger().warning("Error during dynamic trade cache cleanup: " + e.getMessage());
+                }
+            }, 36000L, 36000L); // 30 minutes initial delay, 30 minutes interval
+        }
+    }
+
     private void logStartupComplete() {
         if (getConfig().getBoolean("logging.startup_verbose", false)) {
             getLogger().info("Minecraft Villager Trade Manager plugin enabled!");
             getLogger().info("Complete control over villager trading economics.");
             getLogger().info("Compatible with Minecraft versions 1.20.x - 1.21.x");
-            getLogger().info("Platform: " + platformService.getDetectedPlatform() + " | Scheduler: " + taskScheduler.getSchedulerName());
+            getLogger().info("Platform: " + platformService.getDetectedPlatform() + " | Scheduler: "
+                    + taskScheduler.getSchedulerName());
         }
     }
 
     @Override
     public void onDisable() {
-        
+
         getLogger().info("Minecraft Villager Trade Manager plugin disabling...");
 
-        
         if (taskScheduler != null) {
             taskScheduler.cancelAllTasks();
         }
 
-        
         if (tradeService != null) {
             tradeService.shutdown();
         }
@@ -226,27 +242,21 @@ public final class VillagerTradeManager extends JavaPlugin {
             villagerLevelService.cleanupCache();
         }
 
-
-        
-        
-        
         com.alan.VillagerTradeManager.services.TradeRegistry.clearAllStaticReferences();
         com.alan.VillagerTradeManager.services.SimpleTradeMapper.clearAllStaticReferences();
 
-
-        
-
-        
         if (metricsEndpoint != null) {
             metricsEndpoint.shutdown();
         }
 
-        
+        if (tradeEnhancementService != null) {
+            tradeEnhancementService.shutdown();
+        }
+
         if (tradeService != null) {
             saveCustomPricesToFile();
         }
 
-        
         closeDatabase();
 
         getLogger().info("Minecraft Villager Trade Manager plugin disabled successfully!");
@@ -254,13 +264,12 @@ public final class VillagerTradeManager extends JavaPlugin {
 
     private void initializeDatabase() {
         try {
-            
+
             File dbFile = new File(getDataFolder(), "villager_data.db");
             if (!dbFile.exists()) {
                 getDataFolder().mkdirs();
             }
 
-            
             String url = "jdbc:sqlite:" + dbFile.getAbsolutePath();
             databaseConnection = DriverManager.getConnection(url);
 
@@ -289,18 +298,22 @@ public final class VillagerTradeManager extends JavaPlugin {
             databaseConnection.setAutoCommit(true);
             try (var stmt = databaseConnection.createStatement()) {
                 stmt.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)");
-                stmt.execute("CREATE TABLE IF NOT EXISTS custom_prices (item_key TEXT PRIMARY KEY, price INTEGER NOT NULL)");
-                stmt.execute("CREATE TABLE IF NOT EXISTS villager_restock_data (villager_uuid TEXT PRIMARY KEY, last_restock_time INTEGER, restock_count_today INTEGER, last_reset_day INTEGER)");
+                stmt.execute(
+                        "CREATE TABLE IF NOT EXISTS custom_prices (item_key TEXT PRIMARY KEY, price INTEGER NOT NULL)");
+                stmt.execute(
+                        "CREATE TABLE IF NOT EXISTS villager_restock_data (villager_uuid TEXT PRIMARY KEY, last_restock_time INTEGER, restock_count_today INTEGER, last_reset_day INTEGER)");
                 stmt.execute("CREATE TABLE IF NOT EXISTS villager_progression (" +
-                    "villager_uuid TEXT PRIMARY KEY, " +
-                    "current_xp INTEGER NOT NULL DEFAULT 0, " +
-                    "current_level INTEGER NOT NULL DEFAULT 1, " +
-                    "total_xp_earned INTEGER NOT NULL DEFAULT 0, " +
-                    "profession TEXT, " +
-                    "last_updated INTEGER NOT NULL DEFAULT 0, " +
-                    "created_at INTEGER NOT NULL DEFAULT 0)");
-                stmt.execute("CREATE INDEX IF NOT EXISTS idx_villager_progression_level ON villager_progression(current_level)");
-                stmt.execute("CREATE INDEX IF NOT EXISTS idx_villager_progression_profession ON villager_progression(profession)");
+                        "villager_uuid TEXT PRIMARY KEY, " +
+                        "current_xp INTEGER NOT NULL DEFAULT 0, " +
+                        "current_level INTEGER NOT NULL DEFAULT 1, " +
+                        "total_xp_earned INTEGER NOT NULL DEFAULT 0, " +
+                        "profession TEXT, " +
+                        "last_updated INTEGER NOT NULL DEFAULT 0, " +
+                        "created_at INTEGER NOT NULL DEFAULT 0)");
+                stmt.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_villager_progression_level ON villager_progression(current_level)");
+                stmt.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_villager_progression_profession ON villager_progression(profession)");
             }
             if (getConfig().getBoolean("logging.startup_verbose", false)) {
                 getLogger().info("Database schema initialized successfully");
@@ -328,10 +341,6 @@ public final class VillagerTradeManager extends JavaPlugin {
         }
     }
 
-    private void startWanderingTraderMonitor() {
-        // Wandering trader functionality removed
-    }
-
     private void saveCustomPricesToFile() {
         if (tradeService != null) {
             try {
@@ -345,7 +354,6 @@ public final class VillagerTradeManager extends JavaPlugin {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void loadCustomPricesFromFile() {
         if (tradeService != null) {
             try {
@@ -359,33 +367,87 @@ public final class VillagerTradeManager extends JavaPlugin {
         }
     }
 
-    
-    public PlatformService getPlatformService() { return platformService; }
-    public TaskScheduler getTaskScheduler() { return taskScheduler; }
-    public DatabaseManager getDatabaseManager() { return databaseManager; }
-    public DatabaseService getDatabaseService() { return databaseService; }
-    public TradeService getTradeService() { return tradeService; }
-    public RestockService getRestockService() { return restockService; }
-    public StockService getStockService() { return stockService; }
-    public SettingsService getSettingsService() { return settingsService; }
+    public PlatformService getPlatformService() {
+        return platformService;
+    }
 
-    
-    public DynamicTradeStorageService getDynamicTradeStorageService() { return dynamicTradeStorageService; }
-    public TradeCompletionService getTradeCompletionService() { return tradeCompletionService; }
+    public TaskScheduler getTaskScheduler() {
+        return taskScheduler;
+    }
 
-    
-    public PerformanceMonitorService getPerformanceMonitorService() { return performanceMonitorService; }
-    public VillagerLevelService getVillagerLevelService() { return villagerLevelService; }
-    public ReputationService getReputationService() { return reputationService; }
-    public TradeHookManager getTradeHookManager() { return tradeHookManager; }
-    public CustomEventListener getCustomEventListener() { return customEventListener; }
+    public DatabaseManager getDatabaseManager() {
+        return databaseManager;
+    }
 
-    
-    public MetricsService getMetricsService() { return metricsService; }
-    public HealthCheckService getHealthCheckService() { return healthCheckService; }
-    public MetricsEndpoint getMetricsEndpoint() { return metricsEndpoint; }
+    public DatabaseService getDatabaseService() {
+        return databaseService;
+    }
 
-    public Connection getDatabaseConnection() { return databaseConnection; }
-    public File getPricesFile() { return pricesFile; }
+    public TradeService getTradeService() {
+        return tradeService;
+    }
+
+    public RestockService getRestockService() {
+        return restockService;
+    }
+
+    public StockService getStockService() {
+        return stockService;
+    }
+
+    public SettingsService getSettingsService() {
+        return settingsService;
+    }
+
+    public DynamicTradeStorageService getDynamicTradeStorageService() {
+        return dynamicTradeStorageService;
+    }
+
+    public TradeCompletionService getTradeCompletionService() {
+        return tradeCompletionService;
+    }
+
+    public PerformanceMonitorService getPerformanceMonitorService() {
+        return performanceMonitorService;
+    }
+
+    public VillagerLevelService getVillagerLevelService() {
+        return villagerLevelService;
+    }
+
+    public ReputationService getReputationService() {
+        return reputationService;
+    }
+
+    public TradeHookManager getTradeHookManager() {
+        return tradeHookManager;
+    }
+
+    public CustomEventListener getCustomEventListener() {
+        return customEventListener;
+    }
+
+    public MetricsService getMetricsService() {
+        return metricsService;
+    }
+
+    public HealthCheckService getHealthCheckService() {
+        return healthCheckService;
+    }
+
+    public MetricsEndpoint getMetricsEndpoint() {
+        return metricsEndpoint;
+    }
+
+    public TradeEnhancementService getTradeEnhancementService() {
+        return tradeEnhancementService;
+    }
+
+    public Connection getDatabaseConnection() {
+        return databaseConnection;
+    }
+
+    public File getPricesFile() {
+        return pricesFile;
+    }
 }
-
