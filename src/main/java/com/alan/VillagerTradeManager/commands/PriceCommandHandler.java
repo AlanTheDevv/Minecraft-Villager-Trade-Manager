@@ -45,31 +45,37 @@ public class PriceCommandHandler implements CommandHandler {
 
     @Override
     public java.util.List<String> getTabCompletions(CommandSender sender, String[] args) {
-        if (args.length == 1) {
+        // Handle tab completion for the first argument (profession)
+        if (args.length == 0) {
+            return getProfessionCompletions("");
+        } else if (args.length == 1) {
             return getProfessionCompletions(args[0]);
-        } else if (args.length == 2 && args[0].equalsIgnoreCase("setprice")) {
-            
-            return getProfessionCompletions(args[1]);
-        } else if (args.length == 2 && args[0].equalsIgnoreCase("listtrades")) {
-            
-            return getProfessionCompletions(args[1]);
-        } else if (args.length == 2 && args[0].equalsIgnoreCase("resetprice")) {
-            
-            return getProfessionCompletions(args[1]);
-        } else if (args.length == 3 && (args[0].equalsIgnoreCase("setprice") ||
-                args[0].equalsIgnoreCase("resetprice"))) {
-            
-            String profession = args[1].toLowerCase();
-            return getTradeCompletions(profession, args[2]);
+        } else if (args.length == 2) {
+            // Check if args[0] is a valid profession - if so, show trade completions
+            String potentialProfession = args[0].toLowerCase();
+            if (TradeRegistry.isValidProfession(potentialProfession)) {
+                return getTradeCompletions(potentialProfession, args[1]);
+            }
+            // Otherwise, check the subcommand
+            if (args[0].equalsIgnoreCase("setprice") || args[0].equalsIgnoreCase("listtrades") ||
+                args[0].equalsIgnoreCase("resetprice")) {
+                return getProfessionCompletions(args[1]);
+            }
+        } else if (args.length == 3) {
+            // For setprice/resetprice with profession specified
+            if ((args[0].equalsIgnoreCase("setprice") || args[0].equalsIgnoreCase("resetprice"))) {
+                String profession = args[1].toLowerCase();
+                return getTradeCompletions(profession, args[2]);
+            }
         } else if (args.length == 4 && args[0].equalsIgnoreCase("setprice")) {
-            
+            // Price completion for simple format
             List<String> completions = Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "64");
             List<String> matches = new ArrayList<>();
             StringUtil.copyPartialMatches(args[3], completions, matches);
             Collections.sort(matches);
             return matches;
         } else if (args.length == 5 && args[0].equalsIgnoreCase("setprice")) {
-            
+            // Emerald cost completion for universal format
             List<String> completions = Arrays.asList("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "64");
             List<String> matches = new ArrayList<>();
             StringUtil.copyPartialMatches(args[4], completions, matches);
@@ -94,13 +100,13 @@ public class PriceCommandHandler implements CommandHandler {
             return handleUniversalSetPriceCommand(sender, args);
         } else {
             sender.sendMessage("§cUsage:");
-            sender.sendMessage("§7Simple: /villagertrade setprice <profession> <item_name> <emerald_cost>");
-            sender.sendMessage("§7Legacy: /villagertrade setprice <enchant> <level> <price>");
-            sender.sendMessage("§7Universal: /villagertrade setprice <profession> <trade_id> <price> <emerald_cost>");
+            sender.sendMessage("§7Simple: /vtrade setprice <profession> <item_name> <emerald_cost>");
+            sender.sendMessage("§7Legacy: /vtrade setprice <enchant> <level> <price>");
+            sender.sendMessage("§7Universal: /vtrade setprice <profession> <trade_id> <price> <emerald_cost>");
             sender.sendMessage("§7Examples:");
-            sender.sendMessage("  §7/villagertrade setprice armorer diamond_leggings 30");
-            sender.sendMessage("  §7/villagertrade setprice efficiency 1 20");
-            sender.sendMessage("  §7/villagertrade setprice armorer armorer_l1_coal_15_emerald_1 5 10");
+            sender.sendMessage("  §7/vtrade setprice armorer diamond_leggings 30");
+            sender.sendMessage("  §7/vtrade setprice efficiency 1 20");
+            sender.sendMessage("  §7/vtrade setprice armorer armorer_l1_coal_15_emerald_1 5 10");
             return true;
         }
     }
@@ -116,7 +122,7 @@ public class PriceCommandHandler implements CommandHandler {
 
     private boolean handleLegacySetPriceCommand(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            sender.sendMessage("§cUsage: /villagertrade setprice <enchant> <level> <price>");
+            sender.sendMessage("§cUsage: /vtrade setprice <enchant> <level> <price>");
             return true;
         }
 
@@ -257,11 +263,15 @@ public class PriceCommandHandler implements CommandHandler {
 
     private boolean handleListTradesCommand(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            sender.sendMessage("§cUsage: /villagertrade listtrades <profession>");
-            sender.sendMessage("§7Available professions: " +
-                TradeRegistry.getAllProfessions().stream()
-                    .map(TradeRegistry::getProfessionDisplayName)
-                    .collect(Collectors.joining(", ")));
+            // List all professions and their trade counts
+            sender.sendMessage("§6Available Professions and Trade Counts:");
+            for (String profession : TradeRegistry.getAllProfessions()) {
+                List<String> tradeIds = TradeRegistry.getTradesForProfession(profession);
+                String displayName = TradeRegistry.getProfessionDisplayName(profession);
+                sender.sendMessage("  §a" + displayName + "§7: " + tradeIds.size() + " trades");
+            }
+            sender.sendMessage("");
+            sender.sendMessage("§7Use §f/vtrade listtrades <profession> §7to see detailed trades for a specific profession.");
             return true;
         }
 
@@ -303,16 +313,16 @@ public class PriceCommandHandler implements CommandHandler {
             sender.sendMessage("  §7" + tradeId + ": §f" + description + priceInfo);
         }
 
-        sender.sendMessage("§7Use §f/villagertrade setprice " + profession + " <simple_name> <emerald_cost> §7for simple commands.");
-        sender.sendMessage("§7Or §f/villagertrade setprice " + profession + " <trade_id> <price> <emerald_cost> §7for technical commands.");
+        sender.sendMessage("§7Use §f/vtrade setprice " + profession + " <simple_name> <emerald_cost> §7for simple commands.");
+        sender.sendMessage("§7Or §f/vtrade setprice " + profession + " <trade_id> <price> <emerald_cost> §7for technical commands.");
 
         return true;
     }
 
     private boolean handleResetPriceCommand(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage("§cUsage: /villagertrade resetprice <profession> <trade_id>");
-            sender.sendMessage("§7Use §f/villagertrade listtrades <profession> §7to see available trades.");
+            sender.sendMessage("§cUsage: /vtrade resetprice <profession> <trade_id>");
+            sender.sendMessage("§7Use §f/vtrade listtrades <profession> §7to see available trades.");
             return true;
         }
 
@@ -327,7 +337,7 @@ public class PriceCommandHandler implements CommandHandler {
         ValidationResult<String> tradeIdResult = InputValidator.validateTradeIdForProfession(args[1], professionResult.getValue());
         if (tradeIdResult.isInvalid()) {
             sender.sendMessage("§c" + tradeIdResult.getFirstError().orElse("Invalid trade ID"));
-            sender.sendMessage("§7Use §f/villagertrade listtrades " + professionResult.getValue() + " §7to see available trades.");
+            sender.sendMessage("§7Use §f/vtrade listtrades " + professionResult.getValue() + " §7to see available trades.");
             return true;
         }
 
@@ -370,18 +380,10 @@ public class PriceCommandHandler implements CommandHandler {
             return Collections.emptyList();
         }
 
-        List<String> completions = new ArrayList<>();
-
-        
+        // Only show simple names, not technical IDs to avoid duplication
         Set<String> simpleNames = SimpleTradeMapper.getSimpleNames(profession);
-        completions.addAll(simpleNames);
-
-        
-        List<String> tradeIds = TradeRegistry.getTradesForProfession(profession);
-        completions.addAll(tradeIds);
-
         List<String> matches = new ArrayList<>();
-        StringUtil.copyPartialMatches(prefix, completions, matches);
+        StringUtil.copyPartialMatches(prefix, simpleNames, matches);
         Collections.sort(matches);
         return matches;
     }

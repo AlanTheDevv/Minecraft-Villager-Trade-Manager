@@ -1,5 +1,5 @@
 name: Minecraft-Villager-Trade-Manager
-version: '11.5'
+version: '11.6'
 main: com.alan.VillagerTradeManager.VillagerTradeManager
 api-version: '1.21'
 author: Alan
@@ -8,11 +8,11 @@ website: https://github.com/Eldrath-Dev/Minecraft-Villager-Trade-Manager
 folia-supported: true
 
 commands:
-  villagertrade:
+  vtrade:
     description: Manage villager trade prices, discounts, and item banning
     usage: /<command> <on|off|status|setprice|resetprice|listtrades|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems|analyzetrades|inspectvillager|exporttrades|tradedetection|cleardynamictrades>
     permission: villagertrade.manage
-    aliases: [vtrade, vt]
+    aliases: []
 
 permissions:
   villagertrade.manage:

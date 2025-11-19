@@ -47,6 +47,9 @@ public class VillagerTradeAPITest {
     @Mock
     private Villager villager;
 
+    @Mock
+    private java.util.logging.Logger logger;
+
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
@@ -57,6 +60,7 @@ public class VillagerTradeAPITest {
         when(plugin.getStockService()).thenReturn(stockService);
         when(plugin.getReputationService()).thenReturn(reputationService);
         when(plugin.getSettingsService()).thenReturn(settingsService);
+        when(plugin.getLogger()).thenReturn(logger);
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.getDescription()).thenReturn(mock(org.bukkit.plugin.PluginDescriptionFile.class));
         when(plugin.getDescription().getVersion()).thenReturn("11.5");
@@ -118,10 +122,10 @@ public class VillagerTradeAPITest {
 
         // Test price modification
         api.setCustomPrice("farmer_carrot", 3);
-        verify(tradeService.getCustomPrices()).put("farmer_carrot", 3);
+        verify(tradeService).setCustomPrice("farmer_carrot", 3);
 
         api.removeCustomPrice("farmer_wheat");
-        verify(tradeService.getCustomPrices()).remove("farmer_wheat");
+        verify(tradeService).removeCustomPrice("farmer_wheat");
     }
 
     @Test

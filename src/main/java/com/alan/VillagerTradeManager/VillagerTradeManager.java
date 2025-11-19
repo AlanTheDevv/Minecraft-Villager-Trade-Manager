@@ -5,7 +5,6 @@ import com.alan.VillagerTradeManager.database.*;
 import com.alan.VillagerTradeManager.exception.DatabaseException;
 import com.alan.VillagerTradeManager.listeners.CustomEventListener;
 import com.alan.VillagerTradeManager.listeners.VillagerTradeListener;
-import com.alan.VillagerTradeManager.listeners.WanderingTraderListener;
 import com.alan.VillagerTradeManager.metrics.HealthCheckService;
 import com.alan.VillagerTradeManager.metrics.MetricsEndpoint;
 import com.alan.VillagerTradeManager.metrics.MetricsService;
@@ -21,7 +20,6 @@ import com.alan.VillagerTradeManager.services.TradeCompletionService;
 import com.alan.VillagerTradeManager.services.PerformanceMonitorService;
 import com.alan.VillagerTradeManager.services.VillagerLevelService;
 import com.alan.VillagerTradeManager.services.ReputationService;
-import com.alan.VillagerTradeManager.services.WanderingTraderService;
 import com.alan.VillagerTradeManager.hooks.TradeHookManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -46,7 +44,6 @@ public final class VillagerTradeManager extends JavaPlugin {
     private VillagerLevelService villagerLevelService;
     private ReputationService reputationService;
     private TradeHookManager tradeHookManager;
-    private WanderingTraderService wanderingTraderService;
     private CustomEventListener customEventListener;
     private MetricsService metricsService;
     private HealthCheckService healthCheckService;
@@ -139,7 +136,6 @@ public final class VillagerTradeManager extends JavaPlugin {
         restockService = new RestockService(this, databaseService, settingsService);
         villagerLevelService = new VillagerLevelService(this, databaseService);
         customEventListener = new CustomEventListener(this);
-        wanderingTraderService = new WanderingTraderService(this, databaseService, settingsService);
     }
 
     
@@ -165,10 +161,6 @@ public final class VillagerTradeManager extends JavaPlugin {
     private void loadPluginData() {
         loadCustomPricesFromFile();
 
-        // Load wandering trader cached data
-        if (wanderingTraderService != null) {
-            wanderingTraderService.loadCachedData();
-        }
     }
 
     
@@ -181,17 +173,12 @@ public final class VillagerTradeManager extends JavaPlugin {
             getServer().getPluginManager().registerEvents(customEventListener, this);
         }
 
-        // Register wandering trader listener
-        if (wanderingTraderService != null) {
-            getServer().getPluginManager().registerEvents(
-                new WanderingTraderListener(this, wanderingTraderService), this);
-        }
     }
 
     
     private void registerCommands() {
-        getCommand("villagertrade").setExecutor(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
-        getCommand("villagertrade").setTabCompleter(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
+        getCommand("vtrade").setExecutor(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
+        getCommand("vtrade").setTabCompleter(new VillagerTradeCommand(this, settingsService, tradeService, restockService));
     }
 
     
@@ -239,9 +226,6 @@ public final class VillagerTradeManager extends JavaPlugin {
             villagerLevelService.cleanupCache();
         }
 
-        if (wanderingTraderService != null) {
-            wanderingTraderService.shutdown();
-        }
 
         
         
@@ -345,12 +329,7 @@ public final class VillagerTradeManager extends JavaPlugin {
     }
 
     private void startWanderingTraderMonitor() {
-        if (wanderingTraderService != null && wanderingTraderService.isWanderingTraderManagementEnabled()) {
-            // Cleanup expired data every 5 minutes
-            taskScheduler.runSyncRepeating(() -> {
-                wanderingTraderService.cleanupExpiredData();
-            }, 6000L, 6000L); // 5 minutes
-        }
+        // Wandering trader functionality removed
     }
 
     private void saveCustomPricesToFile() {
@@ -400,7 +379,6 @@ public final class VillagerTradeManager extends JavaPlugin {
     public ReputationService getReputationService() { return reputationService; }
     public TradeHookManager getTradeHookManager() { return tradeHookManager; }
     public CustomEventListener getCustomEventListener() { return customEventListener; }
-    public WanderingTraderService getWanderingTraderService() { return wanderingTraderService; }
 
     
     public MetricsService getMetricsService() { return metricsService; }

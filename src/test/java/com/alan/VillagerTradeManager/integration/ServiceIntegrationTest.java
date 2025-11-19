@@ -60,6 +60,9 @@ public class ServiceIntegrationTest {
     @Mock
     private ItemStack result;
 
+    @Mock
+    private java.util.logging.Logger logger;
+
     private StockService stockService;
     private ReputationService reputationService;
     private TradeEnhancementService enhancementService;
@@ -86,11 +89,19 @@ public class ServiceIntegrationTest {
 
         // Mock database operations
         when(databaseService.executeUpdate(anyString(), any(), anyString())).thenReturn(0);
+        // Mock the executeQuery to return a proper StockData object
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(5, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(5, 10, 0L, 0L, 0);
+            });
 
-        // Mock plugin config
+        // Mock plugin config and logger
         when(plugin.getConfig()).thenReturn(mock(org.bukkit.configuration.file.FileConfiguration.class));
+        when(plugin.getLogger()).thenReturn(logger);
 
         // Initialize services
         stockService = new StockService(plugin, databaseService, settingsService);
@@ -168,7 +179,13 @@ public class ServiceIntegrationTest {
         reset(databaseService);
         when(databaseService.executeUpdate(anyString(), any(), anyString())).thenReturn(0);
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(5, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(5, 10, 0L, 0L, 0);
+            });
 
         // Test with invalid job site
         when(block.getType()).thenReturn(Material.DIRT);
@@ -184,7 +201,13 @@ public class ServiceIntegrationTest {
 
         // Setup villager with low stock
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(1, 10, 0L, System.currentTimeMillis() - (31 * 60 * 1000), 0)); // 31 minutes ago
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(1, 10, 0L, System.currentTimeMillis() - (31 * 60 * 1000), 0); // 31 minutes ago
+            });
 
         // Process automatic restock
         stockService.processAutomaticRestock(villager, profession);
@@ -269,16 +292,4 @@ public class ServiceIntegrationTest {
         assertTrue("Operations should complete within 5 seconds", duration < 5000);
     }
 
-    /**
-     * Helper method to create mock stock data
-     */
-    private Object createMockStockData(int currentStock, int maxStock, long lastUsed, long lastRestocked, int totalUsed) {
-        return new Object() {
-            public int getCurrentStock() { return currentStock; }
-            public int getMaxStock() { return maxStock; }
-            public long getLastUsed() { return lastUsed; }
-            public long getLastRestocked() { return lastRestocked; }
-            public int getTotalUsed() { return totalUsed; }
-        };
-    }
 }

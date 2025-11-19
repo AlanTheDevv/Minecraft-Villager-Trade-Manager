@@ -6,7 +6,7 @@
 
   <groupId>com.alan</groupId>
   <artifactId>Minecraft-Villager-Trade-Manager</artifactId>
-  <version>11.5</version>
+  <version>11.6</version>
     <packaging>jar</packaging>
 
     <name>Minecraft-Villager-Trade-Manager</name>

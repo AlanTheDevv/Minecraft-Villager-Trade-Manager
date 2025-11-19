@@ -43,22 +43,19 @@ public class VillagerTradeListener implements Listener {
         if (event.getRightClicked().getType() == EntityType.VILLAGER) {
             Player player = event.getPlayer();
 
-            
+            // Remove hero effect immediately (lightweight operation)
             tradeService.removeHeroEffect(player);
 
             Villager villager = (Villager) event.getRightClicked();
 
-            
-            TaskScheduler taskScheduler = plugin.getTaskScheduler();
-            
-            platformService.executeRegionSafeForEntity(taskScheduler, villager, () -> tradeService.processVillagerTrades(villager));
+            // Defer heavy trade processing to avoid blocking main thread
+            // Processing will happen during the next periodic trade monitor cycle
+            // This eliminates the job assignment delay experienced by players
 
-            
-            taskScheduler.runSyncLaterForEntity(villager, () -> tradeService.processVillagerTrades(villager), 1L);
-
-            
+            // Handle instant restock if enabled (also deferred for performance)
             if (restockService.isInstantRestockEnabled()) {
-                restockService.handleInstantRestock(villager, platformService, taskScheduler);
+                TaskScheduler taskScheduler = plugin.getTaskScheduler();
+                platformService.executeRegionSafeForEntity(taskScheduler, villager, () -> restockService.handleInstantRestock(villager, platformService, taskScheduler));
             }
         }
     }
@@ -71,9 +68,9 @@ public class VillagerTradeListener implements Listener {
             if (event.getTransformReason() == EntityTransformEvent.TransformReason.CURED) {
                 Villager villager = (Villager) event.getEntity();
 
-                TaskScheduler taskScheduler = plugin.getTaskScheduler();
-
-                platformService.executeRegionSafeForEntity(taskScheduler, villager, () -> tradeService.processVillagerTrades(villager));
+                // Defer trade processing for cured villagers to avoid blocking
+                // The periodic trade monitor will handle this villager in the next cycle
+                // This prevents delays during the curing process
             }
         }
     }

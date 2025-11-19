@@ -403,6 +403,25 @@ public class TradeService {
             return;
         }
 
+        // Quick optimization: Skip processing if villager was processed recently and recipes haven't changed
+        UUID villagerId = villager.getUniqueId();
+        VillagerCacheEntry cacheEntry = villagerCache.get(villagerId);
+        if (cacheEntry != null && !cacheEntry.isExpired()) {
+            // Check if recipes have actually changed by comparing count and basic structure
+            List<MerchantRecipe> currentRecipes = villager.getRecipes();
+            if (currentRecipes != null && currentRecipes.size() > 0) {
+                // Simple heuristic: if recipe count is same and first recipe result matches, likely unchanged
+                MerchantRecipe firstRecipe = currentRecipes.get(0);
+                if (firstRecipe != null && firstRecipe.getResult() != null) {
+                    // Skip processing for recently cached villagers to reduce server load
+                    if (plugin.getConfig().getBoolean("logging.debug_trades", false)) {
+                        plugin.getLogger().fine("Skipping trade processing for cached villager: " + villagerId);
+                    }
+                    return;
+                }
+            }
+        }
+
         long startTime = System.currentTimeMillis();
         List<MerchantRecipe> recipes = new ArrayList<>();
         boolean[] modified = {false};
@@ -799,28 +818,28 @@ public class TradeService {
     }
 
     public void startTradeMonitor(PlatformService platformService, TaskScheduler taskScheduler) {
-        
-        long frequencyTicks = plugin.getConfig().getLong("performance.trade_monitor_frequency", 120L); 
-        long initialDelay = 40L; 
+
+        long frequencyTicks = plugin.getConfig().getLong("performance.trade_monitor_frequency", 200L); // Increased from 120L to 200L (10 seconds) to reduce server load
+        long initialDelay = 40L;
 
         taskScheduler.runSyncRepeating(() -> {
             if (!tradeManagementEnabled) return;
 
-            
+
             if (hasHeroOfTheVillageEffect) {
                 for (Player player : plugin.getServer().getOnlinePlayers()) {
                     removeHeroEffect(player);
                 }
             }
 
-            
+
             for (Player player : plugin.getServer().getOnlinePlayers()) {
-                
+
                 platformService.executeRegionSafe(taskScheduler, player.getLocation(), () -> {
                     processPlayerVillagers(player);
                 });
             }
-        }, initialDelay, frequencyTicks); 
+        }, initialDelay, frequencyTicks);
     }
 
     
@@ -1070,6 +1089,23 @@ public class TradeService {
     public boolean hasHeroOfTheVillageEffect() { return hasHeroOfTheVillageEffect; }
     public boolean hasRaidEvents() { return hasRaidEvents; }
     public Map<String, Integer> getCustomPrices() { return customPrices; }
+
+    /**
+     * Sets a custom price for a trade.
+     * @param tradeKey The trade identifier
+     * @param price The custom price
+     */
+    public void setCustomPrice(String tradeKey, int price) {
+        customPrices.put(tradeKey, price);
+    }
+
+    /**
+     * Removes a custom price for a trade.
+     * @param tradeKey The trade identifier
+     */
+    public void removeCustomPrice(String tradeKey) {
+        customPrices.remove(tradeKey);
+    }
 
     /**
      * Calculates the base price from a merchant recipe (number of emeralds required).

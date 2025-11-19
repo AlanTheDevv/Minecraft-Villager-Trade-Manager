@@ -47,30 +47,24 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
         commandRegistry.registerHandler("listtrades", new PriceCommandHandler(plugin, tradeService));
         commandRegistry.registerHandler("resetprice", new PriceCommandHandler(plugin, tradeService));
 
-        // Level progression commands
-        commandRegistry.registerHandler("level", new LevelCommandHandler(plugin, plugin.getVillagerLevelService()));
-
         commandRegistry.registerHandler("restock", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("restocktime", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("restocklimit", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("unlimitedrestock", new RestockCommandHandler(restockService, settingsService));
         commandRegistry.registerHandler("instantrestock", new RestockCommandHandler(restockService, settingsService));
 
-        commandRegistry.registerHandler("stock", new StockCommandHandler(plugin, plugin.getStockService()));
 
         commandRegistry.registerHandler("on", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
         commandRegistry.registerHandler("off", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
         commandRegistry.registerHandler("status", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
         commandRegistry.registerHandler("memory", new AdminCommandHandler(plugin, tradeService, restockService, settingsService));
 
-        // Wandering trader commands
-        commandRegistry.registerHandler("wanderingtrader", new WanderingTraderCommandHandler(plugin, plugin.getWanderingTraderService()));
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            sender.sendMessage("§cUsage: /villagertrade <on|off|status|setprice|listtrades|resetprice|level|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|stock|banitem|unbanitem|listbanneditems|wanderingtrader>");
+            sender.sendMessage("§cUsage: /vtrade <on|off|status|setprice|listtrades|resetprice|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems>");
             sender.sendMessage("§7Current status: " + (tradeService.isTradeManagementEnabled() ? "§aActive" : "§cInactive"));
             return true;
         }
@@ -104,7 +98,7 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
             case "listbanneditems":
                 return handleListBannedItemsCommand(sender, Arrays.copyOfRange(args, 1, args.length));
             default:
-                sender.sendMessage("§cUsage: /villagertrade <on|off|status|setprice|listtrades|resetprice|level|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|stock|banitem|unbanitem|listbanneditems|wanderingtrader>");
+                sender.sendMessage("§cUsage: /vtrade <on|off|status|setprice|listtrades|resetprice|inspectvillager|analyzetrades|exporttrades|importtrades|cleardynamictrades|tradedetection|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems>");
                 sender.sendMessage("§7Current status: " + (tradeService.isTradeManagementEnabled() ? "§aActive" : "§cInactive"));
                 return true;
         }
@@ -247,7 +241,7 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
         }
 
         sender.sendMessage("");
-        sender.sendMessage("§7Use §f/villagertrade setprice §7to customize prices for these trades.");
+        sender.sendMessage("§7Use §f/vtrade setprice §7to customize prices for these trades.");
 
         return true;
     }
@@ -397,7 +391,7 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 2) {
-            sender.sendMessage("§cUsage: /villagertrade importtrades <filename>");
+            sender.sendMessage("§cUsage: /vtrade importtrades <filename>");
             sender.sendMessage("§7File should be in the plugin's data folder.");
             return true;
         }
@@ -438,7 +432,7 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
             
             sender.sendMessage("§aTrade configuration imported successfully!");
             sender.sendMessage("§7Imported by: §f" + sender.getName());
-            sender.sendMessage("§7Use §f/villagertrade status §7to verify the changes.");
+            sender.sendMessage("§7Use §f/vtrade status §7to verify the changes.");
 
         } catch (Exception e) {
             sender.sendMessage("§cFailed to import trade configuration: " + e.getMessage());
@@ -578,7 +572,7 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleTradeDetectionCommand(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage("§cUsage: /villagertrade tradedetection <on|off|status>");
+            sender.sendMessage("§cUsage: /vtrade tradedetection <on|off|status>");
             boolean isEnabled = settingsService.getBooleanSetting("dynamic_trade_detection_enabled");
             sender.sendMessage("§7Current status: " + (isEnabled ? "§aEnabled" : "§cDisabled"));
             return true;
@@ -606,8 +600,8 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleBanItemCommand(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage("§cUsage: /villagertrade banitem <item_type>");
-            sender.sendMessage("§7Example: /villagertrade banitem diamond_helmet");
+            sender.sendMessage("§cUsage: /vtrade banitem <item_type>");
+            sender.sendMessage("§7Example: /vtrade banitem diamond_helmet");
             sender.sendMessage("§7This will disable ALL trades that result in diamond helmets (including enchanted ones).");
             return true;
         }
@@ -642,8 +636,8 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
 
     private boolean handleUnbanItemCommand(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage("§cUsage: /villagertrade unbanitem <item_type>");
-            sender.sendMessage("§7Use §f/villagertrade listbanneditems §7to see banned items.");
+            sender.sendMessage("§cUsage: /vtrade unbanitem <item_type>");
+            sender.sendMessage("§7Use §f/vtrade listbanneditems §7to see banned items.");
             return true;
         }
 
@@ -683,7 +677,7 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
         }
 
         sender.sendMessage("");
-        sender.sendMessage("§7Use §f/villagertrade unbanitem <item> §7to allow trades for an item again.");
+        sender.sendMessage("§7Use §f/vtrade unbanitem <item> §7to allow trades for an item again.");
         sender.sendMessage("§7Total banned items: §c" + bannedItems.size());
 
         return true;
@@ -692,13 +686,24 @@ public class VillagerTradeCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
+            // Check if the current input matches a registered command - if so, delegate to handler
+            String subCommand = args[0].toLowerCase();
+            if (commandRegistry.isCommandRegistered(subCommand)) {
+                // Delegate to the command handler for tab completion of the next argument
+                List<String> completions = commandRegistry.getTabCompletions(sender, subCommand, new String[0]);
+                if (completions != null) {
+                    return completions;
+                }
+            }
+
+            // Otherwise, return available subcommands
             List<String> completions = new ArrayList<>();
             List<String> commands = Arrays.asList(
-                    "on", "off", "status", "setprice", "listtrades", "resetprice", "level",
+                    "on", "off", "status", "setprice", "listtrades", "resetprice",
                     "inspectvillager", "analyzetrades", "exporttrades", "importtrades",
                     "cleardynamictrades", "tradedetection",
                     "restock", "restocktime", "restocklimit", "unlimitedrestock", "instantrestock",
-                    "stock", "banitem", "unbanitem", "listbanneditems", "wanderingtrader"
+                    "banitem", "unbanitem", "listbanneditems"
             );
 
             StringUtil.copyPartialMatches(args[0], commands, completions);

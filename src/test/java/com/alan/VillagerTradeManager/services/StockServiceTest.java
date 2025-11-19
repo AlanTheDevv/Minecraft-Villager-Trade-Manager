@@ -51,6 +51,9 @@ public class StockServiceTest {
     @Mock
     private Block block;
 
+    @Mock
+    private java.util.logging.Logger logger;
+
     private StockService stockService;
     private UUID villagerUuid;
     private UUID playerUuid;
@@ -67,6 +70,7 @@ public class StockServiceTest {
         when(villager.getLocation()).thenReturn(location);
         when(location.getWorld()).thenReturn(world);
         when(location.getBlock()).thenReturn(block);
+        when(plugin.getLogger()).thenReturn(logger);
 
         // Mock settings service
         when(settingsService.getBooleanSetting("stock_management_enabled")).thenReturn(true);
@@ -102,7 +106,13 @@ public class StockServiceTest {
     public void testIsTradeAvailable_StockAvailable() throws DatabaseException {
         // Mock database to return stock data with current stock > 0
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(5, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(5, 10, 0L, 0L, 0);
+            });
 
         boolean available = stockService.isTradeAvailable(villager, "farmer", "wheat_trade");
         assertTrue("Trade should be available when stock > 0", available);
@@ -112,7 +122,13 @@ public class StockServiceTest {
     public void testIsTradeAvailable_OutOfStock() throws DatabaseException {
         // Mock database to return stock data with current stock = 0
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(0, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(0, 10, 0L, 0L, 0);
+            });
 
         boolean available = stockService.isTradeAvailable(villager, "farmer", "wheat_trade");
         assertFalse("Trade should not be available when stock = 0", available);
@@ -130,7 +146,13 @@ public class StockServiceTest {
     @Test
     public void testGetCurrentStock_FromDatabase() throws DatabaseException {
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(7, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(7, 10, 0L, 0L, 0);
+            });
 
         int stock = stockService.getCurrentStock(villager, "farmer", "wheat_trade");
         assertEquals(7, stock);
@@ -139,7 +161,13 @@ public class StockServiceTest {
     @Test
     public void testGetMaxStock_FromDatabase() throws DatabaseException {
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(5, 15, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(5, 15, 0L, 0L, 0);
+            });
 
         int maxStock = stockService.getMaxStock(villager, "farmer", "wheat_trade");
         assertEquals(15, maxStock);
@@ -148,7 +176,13 @@ public class StockServiceTest {
     @Test
     public void testSetMaxStock_ValidValue() throws DatabaseException {
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(5, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(5, 10, 0L, 0L, 0);
+            });
 
         stockService.setMaxStock(villager, "farmer", "wheat_trade", 20);
 
@@ -161,7 +195,13 @@ public class StockServiceTest {
         StockService disabledValidationService = new StockService(plugin, databaseService, settingsService);
 
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(0, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(0, 10, 0L, 0L, 0);
+            });
 
         disabledValidationService.restockTrade(villager, "farmer", "wheat_trade");
 
@@ -173,7 +213,13 @@ public class StockServiceTest {
         when(block.getType()).thenReturn(Material.COMPOSTER); // Valid farmer job site
 
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(0, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(0, 10, 0L, 0L, 0);
+            });
 
         stockService.restockTrade(villager, "farmer", "wheat_trade");
 
@@ -185,7 +231,13 @@ public class StockServiceTest {
         when(block.getType()).thenReturn(Material.DIRT); // Invalid job site
 
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(0, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(0, 10, 0L, 0L, 0);
+            });
 
         stockService.restockTrade(villager, "farmer", "wheat_trade");
 
@@ -233,7 +285,13 @@ public class StockServiceTest {
     public void testShutdown() throws DatabaseException {
         // Add some data to cache
         when(databaseService.executeQuery(anyString(), any(), anyString()))
-            .thenReturn(createMockStockData(5, 10, 0L, 0L, 0));
+            .thenAnswer(invocation -> {
+                // Create a StockData instance using reflection since it's private
+                Class<?> stockDataClass = Class.forName("com.alan.VillagerTradeManager.services.StockService$StockData");
+                java.lang.reflect.Constructor<?> constructor = stockDataClass.getDeclaredConstructor(int.class, int.class, long.class, long.class, int.class);
+                constructor.setAccessible(true);
+                return constructor.newInstance(5, 10, 0L, 0L, 0);
+            });
         stockService.getCurrentStock(villager, "farmer", "wheat_trade");
 
         stockService.shutdown();
@@ -253,17 +311,4 @@ public class StockServiceTest {
         assertEquals(10000, stats.get("stockCacheMax"));
     }
 
-    /**
-     * Helper method to create mock stock data since StockData is private
-     */
-    private Object createMockStockData(int currentStock, int maxStock, long lastUsed, long lastRestocked, int totalUsed) {
-        // Create a mock object that behaves like StockData
-        return new Object() {
-            public int getCurrentStock() { return currentStock; }
-            public int getMaxStock() { return maxStock; }
-            public long getLastUsed() { return lastUsed; }
-            public long getLastRestocked() { return lastRestocked; }
-            public int getTotalUsed() { return totalUsed; }
-        };
-    }
 }

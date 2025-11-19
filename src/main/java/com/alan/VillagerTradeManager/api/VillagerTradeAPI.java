@@ -72,14 +72,14 @@ public class VillagerTradeAPI {
      * @param price The new price in emeralds
      */
     public void setCustomPrice(@NotNull String tradeKey, int price) {
-        plugin.getTradeService().getCustomPrices().put(tradeKey, price);
+        plugin.getTradeService().setCustomPrice(tradeKey, price);
     }
 
     /**
      * Remove a custom price for a specific trade.
      */
     public void removeCustomPrice(@NotNull String tradeKey) {
-        plugin.getTradeService().getCustomPrices().remove(tradeKey);
+        plugin.getTradeService().removeCustomPrice(tradeKey);
     }
 
     /**

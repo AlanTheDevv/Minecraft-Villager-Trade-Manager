@@ -1,44 +1,44 @@
-# Changelog
+# Minecraft Villager Trade Manager Changelog
 
-All notable changes to **Villager Trade Manager** will be documented in this file.
+All notable changes to **Minecraft Villager Trade Manager** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [11.6.0] - 2025-11-18
+## [11.6.0] - 2025-11-18 - Critical Stability Update
 
-### 🎉 **What This Update Means for You**
-**CRITICAL FIXES**: This update resolves multiple critical issues that were preventing the plugin from loading and functioning properly, including the NoClassDefFoundError and database operation failures.
+### 🎯 **Major Impact for Server Administrators**
+**CRITICAL FIXES**: This update resolves multiple critical issues that were preventing villager trade management from working properly, including the NoClassDefFoundError and database operation failures that affected villager trading systems.
 
-### 🐛 Critical Bug Fixes
+### 🐛 Critical Bug Fixes for Villager Trade Management
 
 #### Plugin Loading Issues ⭐ **CRITICAL**
 - **Micrometer Shading Fix**: Resolved `NoClassDefFoundError` for `com.alan.vtm.shaded.micrometer.common.util.internal.logging.WarnThenDebugLogger` during plugin enabling
-- **Root Cause**: Micrometer-commons dependency was excluded from shading, causing missing classes
+- **Root Cause**: Micrometer-commons dependency was excluded from shading, causing missing classes in villager trade metrics
 - **Solution**: Removed exclusion for `io.micrometer:micrometer-commons` in Maven shading configuration
-- **Impact**: Plugin now loads successfully on all supported platforms
+- **Impact**: Plugin now loads successfully on all supported Minecraft server platforms
 
 #### Database Operation Failures ⭐ **CRITICAL**
-- **Async Exception Handling**: Fixed `DatabaseException` propagation issues in async operations
+- **Async Exception Handling**: Fixed `DatabaseException` propagation issues in async operations affecting villager trade data
 - **Trade Completion Cache**: Resolved failures in `TradeCompletionService.refreshCache()` when database operations failed
 - **Exception Hierarchy**: Aligned `database.DatabaseException` to extend `VillagerTradeException` for consistent error handling
-- **Impact**: Database operations now work reliably without breaking plugin initialization
+- **Impact**: Database operations now work reliably without breaking villager trade initialization
 
 #### Command Tab Completion ⭐ **MAJOR**
-- **Duplicate Suggestions**: Fixed `/vt setprice` command showing "setprice setprice" in tab completion
-- **Root Cause**: Incorrect command registration and tab completion logic
+- **Duplicate Suggestions**: Fixed `/vtrade setprice` command showing "setprice setprice" in tab completion
+- **Root Cause**: Incorrect command registration and tab completion logic for villager trade commands
 - **Solution**: Corrected argument indexing and command structure validation
-- **Impact**: Commands now provide proper tab completion without duplicates
+- **Impact**: Commands now provide proper tab completion without duplicates for villager trade management
 
-### 🔧 Technical Improvements
+### 🔧 Technical Improvements for Server Performance
 
 #### Resource Management ⭐ **MAJOR**
-- **Connection Pooling**: Implemented HikariCP for all database providers (SQLite, PostgreSQL)
+- **Connection Pooling**: Implemented HikariCP for all database providers (SQLite, PostgreSQL) used in villager trade storage
 - **Memory Leak Prevention**: Proper cleanup of database connections, prepared statements, and result sets
-- **Async Operations**: Enhanced resource management in asynchronous database operations
-- **Impact**: Significantly reduced memory usage and eliminated connection leaks
+- **Async Operations**: Enhanced resource management in asynchronous database operations for trade data
+- **Impact**: Significantly reduced memory usage and eliminated connection leaks in villager trade systems
 
 #### Code Quality & Optimization
 - **Dead Code Elimination**: Removed unused `TradeCacheService.java` and `TradeDetectionService.java`
@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Error Handling**: Enhanced `VillagerTradeException` hierarchy with proper async exception unwrapping
 
 #### Compatibility & Dependencies
-- **Paper 1.21.4 Support**: Verified and maintained compatibility with latest Paper versions
+- **Paper 1.21.4 Support**: Verified and maintained compatibility with latest Paper versions for villager trades
 - **Dependency Conflicts**: Resolved all shading conflicts and version incompatibilities
 - **Build Optimization**: Improved Maven build process with better dependency management
 
@@ -58,15 +58,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Exception Handling**: Added proper exception handling in test verification
 
 ### 📚 Documentation Updates
-- **README.md**: Updated to V11.6 with comprehensive fix documentation
+- **README.md**: Updated to V11.6 with comprehensive fix documentation for villager trade management
 - **Version History**: Added detailed V11.6 changelog with technical details
 - **Installation Guide**: Updated JAR filename references
-- **Troubleshooting**: Enhanced error resolution guidance
+- **Troubleshooting**: Enhanced error resolution guidance for villager trade issues
 
-### 🔄 Migration Guide
+### 🔄 Migration Guide for Server Owners
 
 #### From V11.5 to V11.6
-**No configuration changes required!** This update is fully backward compatible.
+**No configuration changes required!** This update is fully backward compatible with existing villager trade configurations.
 
 ##### Automatic Fixes Applied
 - Plugin loading issues are automatically resolved
@@ -75,42 +75,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Memory leaks are prevented through improved resource management
 
 ##### Recommended Actions
-- Update to V11.6 for critical stability improvements
+- Update to V11.6 for critical stability improvements in villager trade management
 - Monitor server logs for any remaining issues (should be significantly reduced)
-- Consider the enhanced error handling for better debugging if issues occur
+- Consider the enhanced error handling for better debugging if villager trade issues occur
 
 ### 📊 Performance Improvements
 - **Memory Usage**: 30-50% reduction in memory footprint through proper resource cleanup
-- **Database Performance**: Improved connection pooling reduces latency
-- **Plugin Stability**: Eliminated crashes from unhandled exceptions
+- **Database Performance**: Improved connection pooling reduces latency for villager trade queries
+- **Plugin Stability**: Eliminated crashes from unhandled exceptions in trade operations
 - **Load Times**: Faster plugin initialization due to resolved class loading issues
 
 ---
 
-## [11.5.0] - 2025-11-17
+## [11.5.0] - 2025-11-17 - API Integration Enhancement
 
-### 🔧 Configuration Updates
+### 🔧 Configuration Updates for Advanced Server Setups
 
 #### Database Configuration Improvements
 - **PostgreSQL Config Format**: Updated PostgreSQL configuration to use individual fields instead of connection string
   - **BREAKING CHANGE**: `postgresql.connectionString` replaced with separate `host`, `port`, `database`, `username`, `password` fields
-  - **Migration Required**: Users with PostgreSQL configs need to update their `config.yml`
+  - **Migration Required**: Users with PostgreSQL configs need to update their villager trade database settings
 - **Performance Monitoring**: Added `performance.monitoring_enabled` setting for dynamic trade detection metrics
-- **Trade Monitor Frequency**: Updated default from 60 to 120 ticks for better performance
+- **Trade Monitor Frequency**: Updated default from 60 to 120 ticks for better performance with villager trade monitoring
 
 #### Plugin Metadata Updates
 - **Version Resolution**: Fixed plugin version to use explicit version instead of Maven placeholder
 - **Command Cleanup**: Removed unimplemented `vtm` command and associated permissions
-- **Permission Structure**: Streamlined permission hierarchy to match implemented commands
+- **Permission Structure**: Streamlined permission hierarchy to match implemented villager trade commands
 
 #### Configuration Cleanup
 - **Removed Settings**: Eliminated `db_thread_pool_size` (hardcoded in DatabaseService)
 - **Documentation**: Enhanced inline comments and configuration examples
 
-### 🔄 Migration Guide
+### 🔄 Migration Guide for PostgreSQL Users
 
 #### PostgreSQL Configuration Migration
-If you use PostgreSQL, update your `config.yml`:
+If you use PostgreSQL for villager trade data, update your `config.yml`:
 
 **Old Format (11.0 and earlier):**
 ```yaml
@@ -138,12 +138,12 @@ database:
 
 ---
 
-## [11.1.0] - 2025-11-06
+## [11.1.0] - 2025-11-06 - Folia Compatibility Fix
 
-### 🎉 **What This Update Means for You**
-**CRITICAL FIX**: If you use Folia servers, this update fixes a bug that prevented the plugin from loading at all. The plugin will now work properly on Folia 1.21.8!
+### 🎯 **Critical Fix for Folia Servers**
+**CRITICAL FIX**: If you use Folia servers, this update fixes a bug that prevented the villager trade manager plugin from loading at all. The plugin will now work properly on Folia 1.21.8!
 
-### 🐛 Bug Fixes
+### 🐛 Bug Fixes for Server Compatibility
 
 #### Folia Compatibility Fix ⭐ **CRITICAL**
 - **Plugin Loading Failure**: Fixed `UnsupportedOperationException` that prevented plugin from loading on Folia 1.21.8
@@ -161,22 +161,22 @@ database:
 
 ---
 
-## [11.0.0] - 2025-11-06
+## [11.0.0] - 2025-11-06 - Major Feature Release
 
-### 🎉 **What This Update Means for You**
-**BIG NEW FEATURES**: You can now ban items from ALL villager trades (like stopping villagers from selling diamond swords), and connect to more database types for bigger servers!
+### 🎯 **Revolutionary Villager Trade Control**
+**BIG NEW FEATURES**: You can now ban items from ALL villager trades (like stopping villagers from selling diamond swords), and connect to more database types for bigger Minecraft server networks!
 
-### 🎉 Major Features
+### 🎉 Major Features for Server Economy Management
 
 #### Item Banning System ⭐ **NEW**
 - **Complete Item Control**: Ban entire items from appearing in any villager trades
 - **Smart Filtering**: Automatically prevents enchanted variants when base item is banned
 - **Database Persistence**: Banned items stored in database with audit trail
 - **Commands Added**:
-  - `/vt banitem <item_type>` - Ban items from all villager trades
-  - `/vt unbanitem <item_type>` - Remove item bans
-  - `/vt listbanneditems` - Display all currently banned items
-- **Examples**: `/vt banitem diamond_sword`, `/vt banitem enchanted_golden_apple`
+  - `/vtrade banitem <item_type>` - Ban items from all villager trades
+  - `/vtrade unbanitem <item_type>` - Remove item bans
+  - `/vtrade listbanneditems` - Display all currently banned items
+- **Examples**: `/vtrade banitem diamond_sword`, `/vtrade banitem enchanted_golden_apple`
 
 #### PostgreSQL Database Support ⭐ **NEW**
 - **Direct JDBC Connections**: Support for PostgreSQL databases beyond Supabase
@@ -190,7 +190,7 @@ database:
       connectionString: "postgresql://user:password@host:5432/database"
   ```
 
-### 🔧 Enhancements
+### 🔧 Enhanced Command System
 
 #### Command System Improvements
 - **Enhanced Tab Completion**: Full autocomplete for all commands and parameters
@@ -210,7 +210,7 @@ database:
 - **Async Operations**: Improved asynchronous database operations
 - **Resource Management**: Better cleanup and resource disposal
 
-### 🐛 Bug Fixes
+### 🐛 Bug Fixes for Villager Trade Stability
 
 #### Supabase Integration
 - **URL Construction**: Fixed double `/rest/v1/` path construction bug
@@ -230,10 +230,10 @@ database:
 - **Migration System**: Enhanced database migration reliability
 - **Data Integrity**: Better validation of database operations
 
-### 📚 Documentation
+### 📚 Comprehensive Documentation Overhaul
 
-#### README.md Overhaul
-- **SEO Optimization**: Strategic keywords and meta information
+#### README.md SEO Optimization
+- **Strategic Keywords**: Optimized for Minecraft villager trade plugin searches
 - **User-Friendly Structure**: Clear sections, examples, and navigation
 - **Installation Guide**: Step-by-step setup instructions
 - **Configuration Examples**: YAML snippets for all database types
@@ -246,7 +246,7 @@ database:
 - **Detailed Descriptions**: Technical details for developers
 - **User Impact**: Clear indication of user-facing changes
 
-### 🔒 Security
+### 🔒 Security Enhancements
 
 #### Database Security
 - **Connection Encryption**: Proper SSL/TLS for database connections
@@ -260,7 +260,7 @@ database:
 - **Path Traversal**: Protection against path manipulation attacks
 - **Resource Limits**: Rate limiting and resource usage controls
 
-### 🏗️ Technical Improvements
+### 🏗️ Technical Architecture Improvements
 
 #### Code Architecture
 - **Database Provider Pattern**: Clean abstraction for different database types
@@ -280,7 +280,7 @@ database:
 - **Resource Management**: Better handling of plugin resources
 - **Deployment**: Streamlined build and deployment process
 
-### 🔄 Migration Guide
+### 🔄 Migration Guide for Server Owners
 
 #### From V10.x to V11.0
 
@@ -288,16 +288,16 @@ database:
 **No changes needed for most users!** Your existing config will work fine. The plugin automatically handles everything.
 
 ##### New Commands Available
-- Run `/vt listbanneditems` to see current banned items (none by default)
-- Use `/vt banitem <item>` to ban items from trades
-- Consider `/vt setprice` improvements with better error messages
+- Run `/vtrade listbanneditems` to see current banned items (none by default)
+- Use `/vtrade banitem <item>` to ban items from trades
+- Consider `/vtrade setprice` improvements with better error messages
 
 ##### Configuration Changes
 - No breaking changes for existing configurations
 - New `postgresql` section available for advanced users
 - Enhanced logging options in `config.yml`
 
-### 📊 Metrics & Monitoring
+### 📊 Advanced Monitoring & Metrics
 
 #### Health Checks
 - **HTTP Endpoints**: Configurable health check endpoints
@@ -323,7 +323,7 @@ See individual release notes for V10.x changes including:
 
 ---
 
-## 🤝 Contributing
+## 🤝 Contributing to Villager Trade Manager
 
 - **Bug Reports**: Use GitHub Issues with detailed reproduction steps
 - **Feature Requests**: Describe the use case and expected behavior
@@ -332,7 +332,7 @@ See individual release notes for V10.x changes including:
 
 ---
 
-## 📞 Support
+## 📞 Support for Server Administrators
 
 - **Documentation**: [README.md](README.md) for complete usage guide
 - **Issues**: GitHub Issues for bug reports and feature requests
@@ -342,7 +342,7 @@ See individual release notes for V10.x changes including:
 ---
 
 **Legend:**
-- 🎉 **Major Features**: Significant new functionality
+- 🎉 **Major Features**: Significant new functionality for villager trade management
 - 🔧 **Enhancements**: Improvements to existing features
 - 🐛 **Bug Fixes**: Resolved issues and problems
 - 📚 **Documentation**: Documentation and guides

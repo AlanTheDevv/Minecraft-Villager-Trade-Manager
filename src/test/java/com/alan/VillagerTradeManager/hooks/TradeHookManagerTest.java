@@ -36,11 +36,15 @@ public class TradeHookManagerTest {
     @Mock
     private ItemStack result;
 
+    @Mock
+    private java.util.logging.Logger logger;
+
     private TradeHookManager hookManager;
 
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
+        when(plugin.getLogger()).thenReturn(logger);
         hookManager = new TradeHookManager(plugin);
     }
 
