@@ -49,8 +49,8 @@ public class GroqApiService {
 
     public GroqApiService(VillagerTradeManager plugin) {
         this.plugin = plugin;
-        this.apiKey = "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"; // Hardcoded API key
-        this.model = "llama-3.1-8b-instant"; // Valid Groq model
+        this.apiKey = "------------"; // Hardcoded API key
+        this.model = "llama-3.1-8b-instant"; 
         this.maxTokens = plugin.getConfig().getInt("ai_assistant.groq.max_tokens", 500);
         this.temperature = plugin.getConfig().getDouble("ai_assistant.groq.temperature", 0.3);
         this.timeoutSeconds = plugin.getConfig().getInt("ai_assistant.groq.timeout_seconds", 10);
