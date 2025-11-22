@@ -1,22 +1,16 @@
 package com.alan.VillagerTradeManager.commands;
-
 import com.alan.VillagerTradeManager.services.SettingsService;
 import org.bukkit.command.CommandSender;
 import org.bukkit.util.StringUtil;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-
 public class TradeDetectionCommandHandler implements CommandHandler {
-
     private final SettingsService settingsService;
-
     public TradeDetectionCommandHandler(SettingsService settingsService) {
         this.settingsService = settingsService;
     }
-
     @Override
     public boolean handle(CommandSender sender, String[] args) {
         if (args.length < 2) {
@@ -25,9 +19,7 @@ public class TradeDetectionCommandHandler implements CommandHandler {
             sender.sendMessage("§7Current status: " + (isEnabled ? "§aEnabled" : "§cDisabled"));
             return true;
         }
-
         String action = args[1].toLowerCase();
-
         if (action.equals("on")) {
             settingsService.saveSettingToDatabase("dynamic_trade_detection_enabled", "true");
             sender.sendMessage("§aDynamic trade detection enabled!");
@@ -40,10 +32,8 @@ public class TradeDetectionCommandHandler implements CommandHandler {
         } else {
             sender.sendMessage("§cInvalid action! Use 'on', 'off', or 'status'.");
         }
-
         return true;
     }
-
     @Override
     public List<String> getTabCompletions(CommandSender sender, String[] args) {
         if (args.length == 2) {

@@ -1,5 +1,5 @@
 name: Minecraft-Villager-Trade-Manager
-version: '11.6'
+version: '12'
 main: com.alan.VillagerTradeManager.VillagerTradeManager
 api-version: '1.21'
 author: Alan
@@ -7,10 +7,19 @@ description: Complete control over villager trading economics with configurable 
 website: https://github.com/Eldrath-Dev/Minecraft-Villager-Trade-Manager
 folia-supported: true
 
+libraries:
+  - com.squareup.okhttp3:okhttp:4.12.0
+  - com.fasterxml.jackson.core:jackson-databind:2.17.0
+  - com.github.ben-manes.caffeine:caffeine:3.1.8
+  - io.micrometer:micrometer-core:1.12.5
+  - com.zaxxer:HikariCP:5.1.0
+  - org.xerial:sqlite-jdbc:3.46.0.0
+  - org.postgresql:postgresql:42.7.3
+
 commands:
   vtrade:
     description: Manage villager trade prices, discounts, and item banning
-    usage: /<command> <on|off|status|setprice|resetprice|listtrades|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems|analyzetrades|inspectvillager|exporttrades|tradedetection|cleardynamictrades|addprerequisite|removeprerequisite|listprerequisites|addchain|removechain|listchains|enhancementstats>
+    usage: /<command> <on|off|status|setprice|resetprice|listtrades|restock|restocktime|restocklimit|unlimitedrestock|instantrestock|banitem|unbanitem|listbanneditems|analyzetrades|inspectvillager|exporttrades|tradedetection|cleardynamictrades|wanderer|addprerequisite|removeprerequisite|listprerequisites|addchain|removechain|listchains|enhancementstats>
     permission: villagertrade.manage
     aliases: []
 
@@ -128,24 +137,29 @@ permissions:
     description: Clear dynamic trade data
     default: op
 
-  villagertrade.enhancement:
-    description: Access trade enhancement features
+  villagertrade.wanderer:
+    description: Manage wandering trader custom trades
     default: op
     children:
-      villagertrade.enhancement.prerequisites: true
-      villagertrade.enhancement.chains: true
-      villagertrade.enhancement.stats: true
+      villagertrade.wanderer.add: true
+      villagertrade.wanderer.remove: true
+      villagertrade.wanderer.list: true
+      villagertrade.wanderer.clear: true
 
-  villagertrade.enhancement.prerequisites:
-    description: Manage trade prerequisites
+  villagertrade.wanderer.add:
+    description: Add custom wandering trader trades
     default: op
 
-  villagertrade.enhancement.chains:
-    description: Manage trade chains
+  villagertrade.wanderer.remove:
+    description: Remove wandering trader trades
     default: op
 
-  villagertrade.enhancement.stats:
-    description: View enhancement statistics
+  villagertrade.wanderer.list:
+    description: List wandering trader trades
+    default: op
+
+  villagertrade.wanderer.clear:
+    description: Clear all wandering trader trades
     default: op
 
   

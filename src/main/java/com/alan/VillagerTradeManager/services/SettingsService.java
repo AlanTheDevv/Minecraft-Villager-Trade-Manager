@@ -1,44 +1,32 @@
 package com.alan.VillagerTradeManager.services;
-
 import com.alan.VillagerTradeManager.VillagerTradeManager;
 import com.alan.VillagerTradeManager.exception.DatabaseException;
-
 import java.sql.*;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
-
 public class SettingsService {
-
     private final VillagerTradeManager plugin;
     private final DatabaseService databaseService;
-
     private boolean tradeManagementEnabled = true;
     private boolean customRestockEnabled = false;
     private boolean unlimitedRestock = false;
     private boolean instantRestockEnabled = false;
     private int restockIntervalMinutes = 30;
     private int restockLimitPerDay = 3;
-
-    // Price dynamics settings
     private boolean priceDynamicsEnabled = true;
     private boolean reputationPricingEnabled = true;
     private boolean heroDiscountEnabled = true;
     private boolean demandPricingEnabled = true;
-
-    // Profession toggles
     private final Map<String, Boolean> professionToggles = new HashMap<>();
-
     public SettingsService(VillagerTradeManager plugin, DatabaseService databaseService) {
         this.plugin = plugin;
         this.databaseService = databaseService;
-
         initializeDatabase();
         loadSettingsFromDatabase();
         initializeProfessionToggles();
     }
-
     public void initializeDatabase() {
         try {
             createTables();
@@ -47,25 +35,21 @@ public class SettingsService {
             logDatabaseException("Could not create database tables", e, Level.SEVERE);
         }
     }
-
     private void createTables() throws DatabaseException {
         databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS custom_prices (" +
                 "item_key TEXT PRIMARY KEY, " +
                 "price INTEGER NOT NULL" +
                 ")", null, "createTables");
-
         databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS settings (" +
                 "key TEXT PRIMARY KEY, " +
                 "value TEXT" +
                 ")", null, "createTables");
-
         databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS villager_restock_data (" +
                 "villager_uuid TEXT PRIMARY KEY, " +
                 "last_restock_time INTEGER, " +
                 "restock_count_today INTEGER, " +
                 "last_reset_day INTEGER" +
                 ")", null, "createTables");
-
         databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS villager_progression (" +
                 "villager_uuid TEXT PRIMARY KEY, " +
                 "current_xp INTEGER NOT NULL DEFAULT 0, " +
@@ -75,14 +59,12 @@ public class SettingsService {
                 "last_updated INTEGER NOT NULL, " +
                 "created_at INTEGER NOT NULL" +
                 ")", null, "createTables");
-
         databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS banned_items (" +
                 "item_type TEXT PRIMARY KEY, " +
                 "banned_by TEXT, " +
                 "banned_at INTEGER, " +
                 "reason TEXT" +
                 ")", null, "createTables");
-
         databaseService.executeUpdate("CREATE TABLE IF NOT EXISTS player_reputation (" +
                 "player_uuid TEXT PRIMARY KEY, " +
                 "reputation_score INTEGER NOT NULL DEFAULT 0, " +
@@ -92,14 +74,12 @@ public class SettingsService {
                 "created_at INTEGER NOT NULL" +
                 ")", null, "createTables");
     }
-
     public void loadSettingsFromDatabase() {
         try {
             databaseService.executeQuery("SELECT key, value FROM settings", rs -> {
                 while (rs.next()) {
                     String key = rs.getString("key");
                     String value = rs.getString("value");
-
                     switch (key) {
                         case "trade_management_enabled":
                             tradeManagementEnabled = Boolean.parseBoolean(value);
@@ -140,9 +120,8 @@ public class SettingsService {
                             demandPricingEnabled = Boolean.parseBoolean(value);
                             break;
                         default:
-                            // Handle profession toggles
                             if (key.startsWith("profession_") && key.endsWith("_enabled")) {
-                                String profession = key.substring(11, key.length() - 8); // Remove "profession_" prefix and "_enabled" suffix
+                                String profession = key.substring(11, key.length() - 8); 
                                 professionToggles.put(profession, Boolean.parseBoolean(value));
                             }
                             break;
@@ -154,8 +133,6 @@ public class SettingsService {
             logDatabaseException("Could not load settings from database", e, Level.SEVERE);
         }
     }
-
-    
     public boolean getBooleanSetting(String key) {
         try {
             Boolean result = databaseService.executeQuery("SELECT value FROM settings WHERE key = '" + key + "'", rs -> {
@@ -170,12 +147,9 @@ public class SettingsService {
         } catch (DatabaseException e) {
             logDatabaseException("Could not retrieve boolean setting '" + key + "' from database", e, Level.WARNING);
         }
-
         boolean defaultValue = getDefaultBooleanValue(key);
         return plugin.getConfig().getBoolean("settings." + key.replace("_", "_"), defaultValue);
     }
-
-    
     public int getIntSetting(String key) {
         try {
             Integer result = databaseService.executeQuery("SELECT value FROM settings WHERE key = '" + key + "'", rs -> {
@@ -194,12 +168,9 @@ public class SettingsService {
                 plugin.getLogger().warning("Invalid integer value for setting '" + key + "': " + e.getMessage());
             }
         }
-
         int defaultValue = getDefaultIntValue(key);
         return plugin.getConfig().getInt("settings." + key.replace("_", "_"), defaultValue);
     }
-
-    
     public void populateFromMap(Map<String, String> settingsMap) {
         settingsMap.forEach((key, value) -> {
             try {
@@ -235,9 +206,8 @@ public class SettingsService {
                         demandPricingEnabled = Boolean.parseBoolean(value);
                         break;
                     default:
-                        // Handle profession toggles
                         if (key.startsWith("profession_") && key.endsWith("_enabled")) {
-                            String profession = key.substring(11, key.length() - 8); // Remove "profession_" prefix and "_enabled" suffix
+                            String profession = key.substring(11, key.length() - 8); 
                             professionToggles.put(profession, Boolean.parseBoolean(value));
                         }
                         break;
@@ -247,8 +217,6 @@ public class SettingsService {
         }
     });
     }
-
-    
     private boolean getDefaultBooleanValue(String key) {
         switch (key) {
             case "trade_management_enabled":
@@ -261,8 +229,6 @@ public class SettingsService {
                 return false;
         }
     }
-
-    
     private int getDefaultIntValue(String key) {
         switch (key) {
             case "restock_interval_minutes":
@@ -273,7 +239,6 @@ public class SettingsService {
                 return 0;
         }
     }
-
     public void saveSettingToDatabase(String key, String value) {
         databaseService.executeAsync(() -> {
             try {
@@ -291,8 +256,6 @@ public class SettingsService {
             }
         }, "saveSettingToDatabase");
     }
-
-
     public boolean isTradeManagementEnabled() { return tradeManagementEnabled; }
     public void setTradeManagementEnabled(boolean enabled) { tradeManagementEnabled = enabled; }
     public boolean isCustomRestockEnabled() { return customRestockEnabled; }
@@ -305,8 +268,6 @@ public class SettingsService {
     public void setRestockIntervalMinutes(int minutes) { restockIntervalMinutes = minutes; }
     public int getRestockLimitPerDay() { return restockLimitPerDay; }
     public void setRestockLimitPerDay(int limit) { restockLimitPerDay = limit; }
-
-    // Price dynamics settings
     public boolean isPriceDynamicsEnabled() { return priceDynamicsEnabled; }
     public void setPriceDynamicsEnabled(boolean enabled) { priceDynamicsEnabled = enabled; }
     public boolean isReputationPricingEnabled() { return reputationPricingEnabled; }
@@ -315,56 +276,35 @@ public class SettingsService {
     public void setHeroDiscountEnabled(boolean enabled) { heroDiscountEnabled = enabled; }
     public boolean isDemandPricingEnabled() { return demandPricingEnabled; }
     public void setDemandPricingEnabled(boolean enabled) { demandPricingEnabled = enabled; }
-
-    // Profession toggle methods
     private void initializeProfessionToggles() {
-        // Initialize all professions to enabled by default
         String[] professions = {
             "armorer", "butcher", "cartographer", "cleric", "farmer",
             "fisherman", "fletcher", "leatherworker", "librarian",
             "mason", "shepherd", "toolsmith", "weaponsmith"
         };
-
         for (String profession : professions) {
             professionToggles.put(profession, plugin.getConfig().getBoolean("professions." + profession + ".enabled", true));
         }
     }
-
-    /**
-     * Checks if trades for a specific profession are enabled
-     */
     public boolean isProfessionEnabled(String profession) {
         return professionToggles.getOrDefault(profession.toLowerCase(), true);
     }
-
-    /**
-     * Sets the enabled state for a specific profession
-     */
     public void setProfessionEnabled(String profession, boolean enabled) {
         professionToggles.put(profession.toLowerCase(), enabled);
         saveSettingToDatabase("profession_" + profession.toLowerCase() + "_enabled", String.valueOf(enabled));
     }
-
-    /**
-     * Gets all enabled professions
-     */
     public java.util.Set<String> getEnabledProfessions() {
         return professionToggles.entrySet().stream()
                 .filter(Map.Entry::getValue)
                 .map(Map.Entry::getKey)
                 .collect(java.util.stream.Collectors.toSet());
     }
-
-    /**
-     * Gets all disabled professions
-     */
     public java.util.Set<String> getDisabledProfessions() {
         return professionToggles.entrySet().stream()
                 .filter(entry -> !entry.getValue())
                 .map(Map.Entry::getKey)
                 .collect(java.util.stream.Collectors.toSet());
     }
-    
     public void banItem(String itemType, String bannedBy) {
         databaseService.executeAsync(() -> {
             try {
@@ -384,8 +324,6 @@ public class SettingsService {
             }
         }, "banItem");
     }
-
-    
     public void unbanItem(String itemType) {
         databaseService.executeAsync(() -> {
             try {
@@ -402,8 +340,6 @@ public class SettingsService {
             }
         }, "unbanItem");
     }
-
-    
     public boolean isItemBanned(String itemType) {
         try {
             return databaseService.executeQuery("SELECT item_type FROM banned_items WHERE item_type = '" + itemType.toUpperCase() + "'", rs -> {
@@ -414,13 +350,9 @@ public class SettingsService {
             return false;
         }
     }
-
-    
     public boolean isItemBanned(org.bukkit.Material material) {
         return isItemBanned(material.name());
     }
-
-    
     public java.util.List<String> getAllBannedItems() {
         java.util.List<String> bannedItems = new java.util.ArrayList<>();
         try {
@@ -436,12 +368,9 @@ public class SettingsService {
         }
         return bannedItems;
     }
-
-    
     private void logDatabaseException(String context, Exception e, Level level) {
         DatabaseException dbException = new DatabaseException(context + ": " + e.getMessage(),
                 "SettingsService", "database_operation", e);
         plugin.getLogger().log(level, dbException.getMessage());
     }
 }
-

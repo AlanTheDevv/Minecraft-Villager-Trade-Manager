@@ -1,69 +1,78 @@
-# Villager Trade Manager Configuration
-# This file contains fallback settings for the plugin.
-# Database-persisted settings take precedence over these defaults.
+# ====================================================================================================
+# VILLAGER TRADE MANAGER CONFIGURATION
+# ====================================================================================================
+# Professional Minecraft villager trade management plugin for Spigot/Paper/Bukkit servers
+#
+# This configuration file contains all settings for the Villager Trade Manager plugin.
+# Database-persisted settings take precedence over these defaults when available.
+#
+# For detailed documentation, visit: https://github.com/AlanTheDevv/Minecraft-Villager-Trade-Manager
+# ====================================================================================================
 
-# Database Configuration (V11)
+# ====================================================================================================
+# DATABASE CONFIGURATION
+# ====================================================================================================
+# Configure database connection and storage settings
 database:
-  # Database type: "sqlite" or "supabase"
+  # Database Type Selection
+  # Choose your preferred database backend: "sqlite", "postgresql", or "supabase"
   type: "sqlite"
 
-  # SQLite Configuration (when type: "sqlite")
+  # SQLite Configuration (Recommended for small to medium servers)
+  # Lightweight, file-based database with no additional setup required
   sqlite:
-    file: "villager_data.db"
+    file: "villager_data.db"  # Database file location (relative to server directory)
 
-  # Supabase Configuration (when type: "supabase")
-  # WARNING: Replace with your actual Supabase credentials
+  # Supabase Configuration (Cloud-hosted database solution)
+  # Requires Supabase project setup at https://supabase.com
   supabase:
-    url: "https://your-project.supabase.co"
-    apiKey: "your-anon-key"
-    serviceKey: "your-service-key"
-    schema: "public"
+    url: "https://your-project.supabase.co"          # Your Supabase project URL
+    apiKey: "your-anon-key"                          # Supabase anonymous/public API key
+    serviceKey: "your-service-key"                   # Supabase service role key (keep secure!)
+    schema: "public"                                 # Database schema name
 
-  # PostgreSQL Configuration (when type: "postgresql")
-  # Direct JDBC connection to PostgreSQL databases
+  # PostgreSQL Configuration (Enterprise-grade database)
+  # Requires PostgreSQL server setup and network access
   postgresql:
-    host: "localhost"
-    port: 5432
-    database: "villager_trades"
-    username: "your_username"
-    password: "your_password"
+    host: "localhost"                                # PostgreSQL server hostname/IP
+    port: 5432                                       # PostgreSQL server port
+    database: "villager_trades"                      # Database name
+    username: "your_username"                        # Database username
+    password: "your_password"                        # Database password (keep secure!)
 
-  # Connection Pool Configuration (HikariCP)
-  # These settings apply to all database types
+  # Connection Pool Settings (HikariCP)
+  # Advanced connection management for optimal database performance
   connection_pool:
-    # Maximum number of connections in the pool
-    maximum_pool_size: 10
+    maximum_pool_size: 10         # Maximum concurrent database connections
+    minimum_idle: 2              # Minimum idle connections to maintain
+    connection_timeout: 30000    # Connection acquisition timeout (ms)
+    idle_timeout: 600000         # Maximum idle time before connection closure (ms)
+    max_lifetime: 1800000        # Maximum connection lifetime (ms)
+    pool_name: "VillagerTradeManagerPool"  # Connection pool identifier
 
-    # Minimum number of idle connections
-    minimum_idle: 2
+# ====================================================================================================
+# CORE SYSTEM SETTINGS
+# ====================================================================================================
+# Fundamental plugin behavior and operation mode controls
 
-    # Connection timeout in milliseconds
-    connection_timeout: 30000
-
-    # Idle timeout in milliseconds
-    idle_timeout: 600000
-
-    # Maximum lifetime of a connection in milliseconds
-    max_lifetime: 1800000
-
-    # Pool name for identification
-    pool_name: "VillagerTradeManagerPool"
-
-# GUI-Friendly Settings Categories
-# Organized into logical groups for easier management
-
-# Core System Settings
 core:
-  # Enable/disable villager trade management
-  trade_management_enabled: true
+  # Master Control
+  trade_management_enabled: true  # Enable/disable all villager trade management features
 
-  # Plugin operation mode
-  operation_mode: "normal"  # normal, maintenance, debug
+  # Operation Mode
+  # normal: Standard operation with all features enabled
+  # maintenance: Limited functionality for server maintenance
+  # debug: Enhanced logging and diagnostic information
+  operation_mode: "normal"
 
-# Profession Trade Toggles
-# Enable/disable trades for specific villager professions
+# ====================================================================================================
+# PROFESSION MANAGEMENT
+# ====================================================================================================
+# Enable or disable trade management for specific villager professions
+# Disabled professions will use vanilla Minecraft trading behavior
+
 professions:
-  # Combat & Defense Professions
+  # ⚔️ Combat & Defense Professions
   armorer:
     enabled: true
     description: "Armorer trades (armor, tools, weapons)"
@@ -76,7 +85,7 @@ professions:
     enabled: true
     description: "Toolsmith trades (pickaxes, shovels, axes)"
 
-  # Crafting & Building Professions
+  # 🏗️ Crafting & Building Professions
   mason:
     enabled: true
     description: "Mason trades (stone, bricks, quartz)"
@@ -89,7 +98,7 @@ professions:
     enabled: true
     description: "Cartographer trades (maps, banners)"
 
-  # Food & Agriculture Professions
+  # 🌾 Food & Agriculture Professions
   farmer:
     enabled: true
     description: "Farmer trades (crops, food items)"
@@ -106,7 +115,7 @@ professions:
     enabled: true
     description: "Fletcher trades (bows, arrows, crossbows)"
 
-  # Material & Leather Professions
+  # 🧵 Material & Leather Professions
   leatherworker:
     enabled: true
     description: "Leatherworker trades (leather armor, saddles)"
@@ -115,149 +124,134 @@ professions:
     enabled: true
     description: "Shepherd trades (wool, beds, carpets)"
 
-  # Magic & Special Professions
+  # 🔮 Magic & Special Professions
   cleric:
     enabled: true
     description: "Cleric trades (potions, redstone, gold)"
 
-# Restock & Economy Settings
+# ====================================================================================================
+# ECONOMY & TRADING SYSTEM
+# ====================================================================================================
+# Configure villager restocking, stock management, and economic behavior
+
 economy:
-  # Custom restock system settings
-  custom_restock_enabled: false
-  restock_interval_minutes: 30
-  restock_limit_per_day: 3
-  unlimited_restock: false
+  # Custom Restock System
+  # Automatically refresh villager trades at configured intervals
+  custom_restock_enabled: false          # Enable custom restock mechanics
+  restock_interval_minutes: 30           # Time between automatic restocks
+  restock_limit_per_day: 3               # Maximum restocks per villager per day
+  unlimited_restock: false               # Allow unlimited daily restocks
 
-  # Instant restock feature (new in v10.1)
-  instant_restock_enabled: false
+  # Instant Restock Feature (Premium Feature)
+  # Allow players to instantly refresh villager trades for a cost
+  instant_restock_enabled: false         # Enable instant restock commands
 
-  # Stock Management System (V13 feature)
-  stock_management_enabled: false
-  default_max_stock: 10
-  stock_restock_interval_minutes: 60
-  job_site_validation_enabled: true
-  automatic_restocking_enabled: true
+  # Stock Management System (Advanced Feature)
+  # Control item availability and stock levels for villager trades
+  stock_management_enabled: false        # Enable stock tracking and limits
+  default_max_stock: 10                  # Default maximum stock per trade
+  stock_restock_interval_minutes: 60     # Stock replenishment interval
+  job_site_validation_enabled: true      # Require valid job site for restocking
+  automatic_restocking_enabled: true     # Enable automatic stock replenishment
 
-# Item Control Settings
+# ====================================================================================================
+# ITEM CONTROL & FILTERING
+# ====================================================================================================
+# Control which items can appear in villager trades and filter behavior
+
 items:
-  # Item Banning System (V11 feature)
-  # Items that are banned from appearing in any villager trades
+  # Item Banning System
+  # Items listed here will never appear in any villager trades
+  # Format: "minecraft:item_name" (modded items supported)
   banned_items:
-    # Banned items will not appear in any villager trades
+    # Example banned items (remove or modify as needed)
+    - "diamond_sword"         # Prevents diamond swords in trades
+    - "enchanted_golden_apple"  # Prevents enchanted golden apples
     # Enchanted variants are automatically banned when base item is banned
-    - "diamond_sword"      # Example: Ban diamond swords
-    - "enchanted_golden_apple"  # Example: Ban enchanted golden apples
-    # Add more banned items here as needed
+    # Add more banned items below as needed
 
-  # Item filtering settings
-  allow_enchanted_items: true
-  allow_rare_items: true
-  filter_custom_items: false
+  # Item Filtering Options
+  allow_enchanted_items: true    # Allow enchanted items in trades
+  allow_rare_items: true         # Allow rare/valuable items in trades
+  filter_custom_items: false     # Filter out custom/modded items
 
-# Performance settings (for advanced users)
+# ====================================================================================================
+# PERFORMANCE & MONITORING
+# ====================================================================================================
+# Performance tuning and monitoring configuration
+
 performance:
-  # Enable performance monitoring and metrics reporting
-  monitoring_enabled: true
+  # Performance Monitoring
+  monitoring_enabled: true       # Enable performance metrics collection
 
-  # Villager trade monitor update frequency in ticks (20 = 1 second)
-  # Lower values = more frequent checks = higher CPU usage
-  trade_monitor_frequency: 120
+  # Update Frequencies (in ticks, 20 ticks = 1 second)
+  # Lower values = more frequent updates = higher CPU usage
+  trade_monitor_frequency: 120   # How often to check villager trades (6 seconds)
+  villager_scan_radius: 32       # Villager detection range (blocks)
+  stock_restock_frequency: 600   # Stock restock check interval (30 seconds)
 
-  # Villager proximity scanning radius (blocks)
-  # Higher values = scan more villagers = higher CPU usage
-  villager_scan_radius: 32
+# ====================================================================================================
+# LOGGING & DEBUGGING
+# ====================================================================================================
+# Control logging verbosity and debug information
 
-  # Stock restock monitoring frequency in ticks (20 = 1 second)
-  # Lower values = more frequent restocking checks = higher CPU usage
-  stock_restock_frequency: 600
-
-# Logging settings (for debugging)
 logging:
-  # Overall logging level: ERROR, WARN, INFO, DEBUG
+  # Logging Level
+  # ERROR: Only errors | WARN: Warnings and errors | INFO: General info | DEBUG: Detailed debugging
   level: "INFO"
 
-  # Enable detailed database operation logging
-  debug_database: false
+  # Debug Feature Toggles
+  debug_database: false      # Log all database operations
+  debug_trades: false        # Log trade processing details
+  debug_restock: false       # Log villager restock events
 
-  # Enable trade processing logging
-  debug_trades: false
+  # Advanced Logging Options
+  performance_metrics: false # Enable performance metrics in logs (requires DEBUG level)
+  startup_verbose: false     # Detailed startup logging
 
-  # Log villager restock operations
-  debug_restock: false
+# ====================================================================================================
+# TRADE PRICING CONFIGURATION
+# ====================================================================================================
+# Configure custom emerald prices for all villager profession trades
+# Format: "input_count_output_count" where prices are in emeralds
+# Example: "coal_15_emerald_1" means 15 coal for 1 emerald
 
-  # Enable performance metrics logging (only effective when level is DEBUG or higher)
-  performance_metrics: false
-
-  # Enable verbose startup logging
-  startup_verbose: false
-
-# Backup settings
-backup:
-  # Automatically backup custom prices on plugin disable
-  auto_backup_prices: true
-
-  # Maximum number of backup files to keep
-  max_backup_files: 10
-
-# Dynamic Trade Detection Settings (V11 feature)
-dynamic_trades:
-  # Enable dynamic trade detection for discovering new trades
-  enabled: true
-
-  # Maximum age for dynamic trade data in days
-  max_data_age_days: 30
-
-  # Minimum trade usage count before considering for banning
-  min_usage_count: 5
-
-  # Enable automatic cleanup of old dynamic trade data
-  auto_cleanup: true
-
-  # Cleanup interval in hours
-  cleanup_interval_hours: 24
-
-  # Trade completion tracking settings
-  completion_tracking:
-    # Enable tracking of completed trades for analysis
-    enabled: true
-    
-    # Maximum completion records to keep per villager
-    max_completions_per_villager: 100
-    
-    # Time window for completion tracking in minutes
-    tracking_window_minutes: 60
-
-# Trade Pricing Configuration (Phase 5: Universal Trade Manipulation)
-# Configure custom prices for all villager professions and trades
 pricing:
-  # Legacy enchanted book pricing (backward compatibility)
+  # ==================================================================================================
+  # ENCHANTED BOOKS (Legacy Configuration)
+  # ==================================================================================================
+  # Individual enchantment pricing for librarian enchanted book trades
+  # Default price applies to enchantments not explicitly configured
   enchanted_books:
-    # Default price for enchanted books not explicitly configured
-    default_price: 15
+    default_price: 15    # Fallback price for unconfigured enchantments (max 64)
 
-    # Individual enchantment pricing (max 64 emeralds)
+    # Protection Enchantments
     protection: 20
     protection_2: 30
     protection_3: 40
     protection_4: 50
     protection_5: 60
 
+    # Sharpness/Power Enchantments
     damage_all: 25
     damage_all_2: 35
     damage_all_3: 45
     damage_all_4: 55
     damage_all_5: 64
 
+    # Efficiency/Dig Speed
     dig_speed: 20
     dig_speed_2: 30
     dig_speed_3: 40
     dig_speed_4: 50
     dig_speed_5: 60
 
+    # Unbreaking/Durability
     durability: 15
     durability_2: 25
     durability_3: 35
 
+    # Fortune/Luck
     loot_bonus_blocks: 30
     loot_bonus_blocks_2: 40
     loot_bonus_blocks_3: 50
@@ -266,6 +260,7 @@ pricing:
     loot_bonus_mobs_2: 35
     loot_bonus_mobs_3: 45
 
+    # Bow Enchantments
     arrow_damage: 20
     arrow_damage_2: 30
     arrow_damage_3: 40
@@ -276,896 +271,497 @@ pricing:
     arrow_knockback_2: 25
 
     arrow_fire: 20
-
     arrow_infinite: 30
 
+    # Armor Enchantments
     thorns: 25
     thorns_2: 35
     thorns_3: 45
 
+    # Water Breathing
     water_worker: 15
 
     respiration: 20
     respiration_2: 30
     respiration_3: 40
 
+    # Frost Walker
     frost_walker: 25
     frost_walker_2: 35
 
+    # Mending
     mending: 45
 
-  # Universal trade pricing by profession
+  # ==================================================================================================
+  # PROFESSION TRADE PRICING
+  # ==================================================================================================
+  # Custom pricing for each villager profession organized by level tiers
+  # Format: villager_level_input_output: emerald_price
+
   professions:
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # ARMORER - Blacksmith specializing in armor, tools, and weapons
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     armorer:
-      # Novice (1-5)
-      coal_15_emerald_1: 1    # Coal -> Emeralds
-      iron_ingot_5_emerald_1: 1  # Iron Ingot -> Emeralds
-      lapis_lazuli_1_emerald_1: 1  # Lapis Lazuli -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      coal_15_emerald_1: 1
+      iron_ingot_5_emerald_1: 1
+      lapis_lazuli_1_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_4_iron_boots_1: 5   # Emeralds -> Iron Boots
-      emerald_5_iron_helmet_1: 6  # Emeralds -> Iron Helmet
-      emerald_4_iron_leggings_1: 5  # Emeralds -> Iron Leggings
-      emerald_7_iron_chestplate_1: 8  # Emeralds -> Iron Chestplate
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_4_iron_boots_1: 5
+      emerald_5_iron_helmet_1: 6
+      emerald_4_iron_leggings_1: 5
+      emerald_7_iron_chestplate_1: 8
 
-      # Journeyman (11-15)
-      emerald_1_bell_1: 36   # Emeralds -> Bell
-      emerald_5_chainmail_helmet_1: 6  # Emeralds -> Chainmail Helmet
-      emerald_4_chainmail_chestplate_1: 5  # Emeralds -> Chainmail Chestplate
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_1_bell_1: 36
+      emerald_5_chainmail_helmet_1: 6
+      emerald_4_chainmail_chestplate_1: 5
 
-      # Expert (16-20)
-      emerald_1_shield_1: 5   # Emeralds -> Shield
-      emerald_3_chainmail_leggings_1: 4  # Emeralds -> Chainmail Leggings
-      emerald_1_chainmail_boots_1: 2  # Emeralds -> Chainmail Boots
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_1_shield_1: 5
+      emerald_3_chainmail_leggings_1: 4
+      emerald_1_chainmail_boots_1: 2
 
-      # Master (21-25)
-      emerald_30_diamond_leggings_1: 35  # Emeralds -> Diamond Leggings
-      emerald_13_diamond_boots_1: 15  # Emeralds -> Diamond Boots
+      # 🟣 Master Level (Trades 21-25)
+      emerald_30_diamond_leggings_1: 35
+      emerald_13_diamond_boots_1: 15
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # BUTCHER - Food specialist dealing in meats and cooking
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     butcher:
-      # Novice (1-5)
-      chicken_14_emerald_1: 1   # Chicken -> Emeralds
-      porkchop_7_emerald_1: 1   # Porkchop -> Emeralds
-      rabbit_4_emerald_1: 1     # Rabbit -> Emeralds
-      coal_15_emerald_1: 1      # Coal -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      chicken_14_emerald_1: 1
+      porkchop_7_emerald_1: 1
+      rabbit_4_emerald_1: 1
+      coal_15_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_1_cooked_chicken_8: 2   # Emeralds -> Cooked Chicken
-      emerald_1_cooked_porkchop_5: 2  # Emeralds -> Cooked Porkchop
-      emerald_2_cooked_rabbit_1: 3    # Emeralds -> Cooked Rabbit
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_1_cooked_chicken_8: 2
+      emerald_1_cooked_porkchop_5: 2
+      emerald_2_cooked_rabbit_1: 3
 
-      # Journeyman (11-15)
-      emerald_1_rabbit_stew_1: 5  # Emeralds -> Rabbit Stew
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_1_rabbit_stew_1: 5
 
-      # Expert (16-20)
-      emerald_1_cooked_beef_6: 2   # Emeralds -> Cooked Beef
-      emerald_1_cooked_mutton_6: 2 # Emeralds -> Cooked Mutton
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_1_cooked_beef_6: 2
+      emerald_1_cooked_mutton_6: 2
 
-      # Master (21-25)
-      nether_wart_1_emerald_1: 1  # Nether Wart -> Emeralds
+      # 🟣 Master Level (Trades 21-25)
+      nether_wart_1_emerald_1: 1
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # CARTOGRAPHER - Map maker and explorer's guide
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     cartographer:
-      # Novice (1-5)
-      paper_24_emerald_1: 1     # Paper -> Emeralds
-      compass_1_emerald_1: 1    # Compass -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      paper_24_emerald_1: 1
+      compass_1_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_7_map_1: 8       # Emeralds -> Map
-      emerald_1_ocean_explorer_map_1: 13  # Emeralds -> Ocean Explorer Map
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_7_map_1: 8
+      emerald_1_ocean_explorer_map_1: 13
 
-      # Journeyman (11-15)
-      emerald_1_woodland_explorer_map_1: 14  # Emeralds -> Woodland Explorer Map
-      emerald_1_treasure_map_1: 14  # Emeralds -> Treasure Map
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_1_woodland_explorer_map_1: 14
+      emerald_1_treasure_map_1: 14
 
-      # Expert (16-20)
-      emerald_14_item_frame_1: 15  # Emeralds -> Item Frame
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_14_item_frame_1: 15
 
-      # Master (21-25)
-      emerald_8_white_banner_1: 9   # Emeralds -> White Banner
-      emerald_8_blue_banner_1: 9    # Emeralds -> Blue Banner
-      emerald_8_light_blue_banner_1: 9  # Emeralds -> Light Blue Banner
-      emerald_8_red_banner_1: 9     # Emeralds -> Red Banner
-      emerald_8_pink_banner_1: 9    # Emeralds -> Pink Banner
-      emerald_8_green_banner_1: 9   # Emeralds -> Green Banner
-      emerald_8_lime_banner_1: 9    # Emeralds -> Lime Banner
-      emerald_8_gray_banner_1: 9    # Emeralds -> Gray Banner
-      emerald_8_black_banner_1: 9   # Emeralds -> Black Banner
-      emerald_8_purple_banner_1: 9  # Emeralds -> Purple Banner
-      emerald_8_magenta_banner_1: 9 # Emeralds -> Magenta Banner
-      emerald_8_cyan_banner_1: 9    # Emeralds -> Cyan Banner
-      emerald_8_brown_banner_1: 9   # Emeralds -> Brown Banner
-      emerald_8_orange_banner_1: 9  # Emeralds -> Orange Banner
-      emerald_8_yellow_banner_1: 9  # Emeralds -> Yellow Banner
+      # 🟣 Master Level (Trades 21-25)
+      emerald_8_white_banner_1: 9
+      emerald_8_blue_banner_1: 9
+      emerald_8_light_blue_banner_1: 9
+      emerald_8_red_banner_1: 9
+      emerald_8_pink_banner_1: 9
+      emerald_8_green_banner_1: 9
+      emerald_8_lime_banner_1: 9
+      emerald_8_gray_banner_1: 9
+      emerald_8_black_banner_1: 9
+      emerald_8_purple_banner_1: 9
+      emerald_8_magenta_banner_1: 9
+      emerald_8_cyan_banner_1: 9
+      emerald_8_brown_banner_1: 9
+      emerald_8_orange_banner_1: 9
+      emerald_8_yellow_banner_1: 9
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # CLERIC - Spiritual guide dealing in potions and magical items
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     cleric:
-      # Novice (1-5)
-      rotten_flesh_32_emerald_1: 1  # Rotten Flesh -> Emeralds
-      gold_ingot_3_emerald_1: 1     # Gold Ingot -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      rotten_flesh_32_emerald_1: 1
+      gold_ingot_3_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_2_redstone_1: 3      # Emeralds -> Redstone
-      emerald_1_lapis_lazuli_1: 2  # Emeralds -> Lapis Lazuli
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_2_redstone_1: 3
+      emerald_1_lapis_lazuli_1: 2
 
-      # Journeyman (11-15)
-      emerald_4_glowstone_1: 5     # Emeralds -> Glowstone
-      emerald_1_ender_pearl_1: 5   # Emeralds -> Ender Pearl
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_4_glowstone_1: 5
+      emerald_1_ender_pearl_1: 5
 
-      # Expert (16-20)
-      emerald_5_experience_bottle_1: 6  # Emeralds -> Experience Bottle
-      emerald_1_nether_wart_1: 2   # Emeralds -> Nether Wart
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_5_experience_bottle_1: 6
+      emerald_1_nether_wart_1: 2
 
-      # Master (21-25)
-      emerald_20_blaze_rod_1: 25   # Emeralds -> Blaze Rod
+      # 🟣 Master Level (Trades 21-25)
+      emerald_20_blaze_rod_1: 25
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # FARMER - Agricultural specialist growing crops and food
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     farmer:
-      # Novice (1-5)
-      wheat_20_emerald_1: 1       # Wheat -> Emeralds
-      potato_26_emerald_1: 1      # Potato -> Emeralds
-      carrot_22_emerald_1: 1      # Carrot -> Emeralds
-      beetroot_15_emerald_1: 1    # Beetroot -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      wheat_20_emerald_1: 1
+      potato_26_emerald_1: 1
+      carrot_22_emerald_1: 1
+      beetroot_15_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_1_bread_6: 2        # Emeralds -> Bread
-      emerald_1_pumpkin_6: 2      # Emeralds -> Pumpkin
-      emerald_1_melon_4: 2        # Emeralds -> Melon
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_1_bread_6: 2
+      emerald_1_pumpkin_6: 2
+      emerald_1_melon_4: 2
 
-      # Journeyman (11-15)
-      emerald_1_apple_4: 3        # Emeralds -> Apple
-      emerald_1_cookie_18: 4      # Emeralds -> Cookie
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_1_apple_4: 3
+      emerald_1_cookie_18: 4
 
-      # Expert (16-20)
-      emerald_3_cake_1: 4         # Emeralds -> Cake
-      emerald_1_golden_carrot_3: 5  # Emeralds -> Golden Carrot
-      emerald_1_glistering_melon_slice_3: 4  # Emeralds -> Glistering Melon Slice
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_3_cake_1: 4
+      emerald_1_golden_carrot_3: 5
+      emerald_1_glistering_melon_slice_3: 4
 
-      # Master (21-25)
-      emerald_1_suspicious_stew_1: 6  # Emeralds -> Suspicious Stew
+      # 🟣 Master Level (Trades 21-25)
+      emerald_1_suspicious_stew_1: 6
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # FISHERMAN - Aquatic specialist dealing in fish and water items
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     fisherman:
-      # Novice (1-5)
-      string_20_emerald_1: 1      # String -> Emeralds
-      coal_10_emerald_1: 1        # Coal -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      string_20_emerald_1: 1
+      coal_10_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_6_campfire_1: 7     # Emeralds -> Campfire
-      emerald_1_fishing_rod_1: 3  # Emeralds -> Fishing Rod
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_6_campfire_1: 7
+      emerald_1_fishing_rod_1: 3
 
-      # Journeyman (11-15)
-      emerald_20_cod_bucket_1: 25  # Emeralds -> Cod Bucket
-      emerald_10_salmon_bucket_1: 13  # Emeralds -> Salmon Bucket
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_20_cod_bucket_1: 25
+      emerald_10_salmon_bucket_1: 13
 
-      # Expert (16-20)
-      emerald_1_tropical_fish_bucket_1: 15  # Emeralds -> Tropical Fish Bucket
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_1_tropical_fish_bucket_1: 15
 
-      # Master (21-25)
-      emerald_1_pufferfish_bucket_1: 15  # Emeralds -> Pufferfish Bucket
+      # 🟣 Master Level (Trades 21-25)
+      emerald_1_pufferfish_bucket_1: 15
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # FLETCHER - Archer's craft specialist making bows and arrows
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     fletcher:
-      # Novice (1-5)
-      stick_32_emerald_1: 1       # Stick -> Emeralds
-      string_1_emerald_1: 1       # String -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      stick_32_emerald_1: 1
+      string_1_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_2_arrow_16: 3       # Emeralds -> Arrow
-      emerald_1_bow_1: 3          # Emeralds -> Bow
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_2_arrow_16: 3
+      emerald_1_bow_1: 3
 
-      # Journeyman (11-15)
-      emerald_13_crossbow_1: 15   # Emeralds -> Crossbow
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_13_crossbow_1: 15
 
-      # Expert (16-20)
-      emerald_2_trident_1: 30     # Emeralds -> Trident
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_2_trident_1: 30
 
-      # Master (21-25)
-      emerald_2_nautilus_shell_1: 25  # Emeralds -> Nautilus Shell
+      # 🟣 Master Level (Trades 21-25)
+      emerald_2_nautilus_shell_1: 25
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # LEATHERWORKER - Tanner crafting leather goods and armor
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     leatherworker:
-      # Novice (1-5)
-      leather_6_emerald_1: 1      # Leather -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      leather_6_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_3_leather_pants_1: 4  # Emeralds -> Leather Pants
-      emerald_7_leather_tunic_1: 8  # Emeralds -> Leather Tunic
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_3_leather_pants_1: 4
+      emerald_7_leather_tunic_1: 8
 
-      # Journeyman (11-15)
-      emerald_8_saddle_1: 10      # Emeralds -> Saddle
-      flint_26_emerald_1: 1       # Flint -> Emeralds
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_8_saddle_1: 10
+      flint_26_emerald_1: 1
 
-      # Expert (16-20)
-      emerald_6_leather_helmet_1: 7  # Emeralds -> Leather Helmet
-      emerald_5_leather_boots_1: 6   # Emeralds -> Leather Boots
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_6_leather_helmet_1: 7
+      emerald_5_leather_boots_1: 6
 
-      # Master (21-25)
-      emerald_7_leather_chestplate_1: 9  # Emeralds -> Leather Chestplate
-      emerald_4_leather_leggings_1: 5   # Emeralds -> Leather Leggings
+      # 🟣 Master Level (Trades 21-25)
+      emerald_7_leather_chestplate_1: 9
+      emerald_4_leather_leggings_1: 5
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # LIBRARIAN - Scholar of knowledge and enchanted books
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     librarian:
-      # Enchanted books are handled in the enchanted_books section above
-      # Librarian also has some non-enchanted book trades that can be configured here
-      # Novice (1-5)
-      paper_24_emerald_1: 1     # Paper -> Emeralds
-      emerald_1_book_1: 2       # Emeralds -> Book
+      # Enchanted books are configured in the enchanted_books section above
 
-      # Apprentice (6-10)
-      emerald_5_bookshelf_1: 6  # Emeralds -> Bookshelf
-      emerald_7_glass_1: 8      # Emeralds -> Glass
+      # 🟢 Novice Level (Trades 1-5)
+      paper_24_emerald_1: 1
+      emerald_1_book_1: 2
 
-      # Journeyman (11-15)
-      emerald_11_obsidian_1: 12 # Emeralds -> Obsidian
-      emerald_15_ender_chest_1: 16  # Emeralds -> Ender Chest
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_5_bookshelf_1: 6
+      emerald_7_glass_1: 8
 
-      # Expert (16-20)
-      emerald_22_enchanted_book_1: 25  # Emeralds -> Enchanted Book (special trade)
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_11_obsidian_1: 12
+      emerald_15_ender_chest_1: 16
 
-      # Master (21-25)
-      emerald_28_emerald_block_1: 30  # Emeralds -> Emerald Block
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_22_enchanted_book_1: 25
 
+      # 🟣 Master Level (Trades 21-25)
+      emerald_28_emerald_block_1: 30
+
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # MASON - Stone worker crafting bricks and decorative blocks
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     mason:
-      # Novice (1-5)
-      clay_ball_10_emerald_1: 1   # Clay Ball -> Emeralds
-      stone_20_emerald_1: 1       # Stone -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      clay_ball_10_emerald_1: 1
+      stone_20_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_1_bricks_10: 2      # Emeralds -> Bricks
-      emerald_1_stone_bricks_4: 2 # Emeralds -> Stone Bricks
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_1_bricks_10: 2
+      emerald_1_stone_bricks_4: 2
 
-      # Journeyman (11-15)
-      emerald_1_exposed_chiseled_stone_bricks_1: 2  # Emeralds -> Exposed Chiseled Stone Bricks
-      emerald_1_weathered_chiseled_stone_bricks_1: 2  # Emeralds -> Weathered Chiseled Stone Bricks
-      emerald_1_oxidized_chiseled_stone_bricks_1: 2  # Emeralds -> Oxidized Chiseled Stone Bricks
-      emerald_1_waxed_exposed_chiseled_stone_bricks_1: 2  # Emeralds -> Waxed Exposed Chiseled Stone Bricks
-      emerald_1_waxed_weathered_chiseled_stone_bricks_1: 2  # Emeralds -> Waxed Weathered Chiseled Stone Bricks
-      emerald_1_waxed_oxidized_chiseled_stone_bricks_1: 2  # Emeralds -> Waxed Oxidized Chiseled Stone Bricks
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_1_exposed_chiseled_stone_bricks_1: 2
+      emerald_1_weathered_chiseled_stone_bricks_1: 2
+      emerald_1_oxidized_chiseled_stone_bricks_1: 2
+      emerald_1_waxed_exposed_chiseled_stone_bricks_1: 2
+      emerald_1_waxed_weathered_chiseled_stone_bricks_1: 2
+      emerald_1_waxed_oxidized_chiseled_stone_bricks_1: 2
 
-      # Expert (16-20)
-      emerald_1_quartz_pillar_1: 2  # Emeralds -> Quartz Pillar
-      emerald_1_quartz_block_1: 2   # Emeralds -> Quartz Block
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_1_quartz_pillar_1: 2
+      emerald_1_quartz_block_1: 2
 
-      # Master (21-25)
-      emerald_1_gilded_blackstone_1: 25  # Emeralds -> Gilded Blackstone
+      # 🟣 Master Level (Trades 21-25)
+      emerald_1_gilded_blackstone_1: 25
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # SHEPHERD - Wool worker creating fabrics and bedding
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     shepherd:
-      # Novice (1-5)
-      white_wool_18_emerald_1: 1   # White Wool -> Emeralds
-      brown_wool_18_emerald_1: 1   # Brown Wool -> Emeralds
-      black_wool_18_emerald_1: 1   # Black Wool -> Emeralds
-      gray_wool_18_emerald_1: 1    # Gray Wool -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      white_wool_18_emerald_1: 1
+      brown_wool_18_emerald_1: 1
+      black_wool_18_emerald_1: 1
+      gray_wool_18_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_1_shears_1: 3        # Emeralds -> Shears
-      emerald_2_white_wool_1: 3    # Emeralds -> White Wool
-      emerald_2_orange_wool_1: 3   # Emeralds -> Orange Wool
-      emerald_2_magenta_wool_1: 3  # Emeralds -> Magenta Wool
-      emerald_2_light_blue_wool_1: 3  # Emeralds -> Light Blue Wool
-      emerald_2_yellow_wool_1: 3   # Emeralds -> Yellow Wool
-      emerald_2_lime_wool_1: 3     # Emeralds -> Lime Wool
-      emerald_2_pink_wool_1: 3     # Emeralds -> Pink Wool
-      emerald_2_gray_wool_1: 3     # Emeralds -> Gray Wool
-      emerald_2_light_gray_wool_1: 3  # Emeralds -> Light Gray Wool
-      emerald_2_cyan_wool_1: 3     # Emeralds -> Cyan Wool
-      emerald_2_purple_wool_1: 3   # Emeralds -> Purple Wool
-      emerald_2_blue_wool_1: 3     # Emeralds -> Blue Wool
-      emerald_2_brown_wool_1: 3    # Emeralds -> Brown Wool
-      emerald_2_green_wool_1: 3    # Emeralds -> Green Wool
-      emerald_2_red_wool_1: 3      # Emeralds -> Red Wool
-      emerald_2_black_wool_1: 3    # Emeralds -> Black Wool
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_1_shears_1: 3
+      emerald_2_white_wool_1: 3
+      emerald_2_orange_wool_1: 3
+      emerald_2_magenta_wool_1: 3
+      emerald_2_light_blue_wool_1: 3
+      emerald_2_yellow_wool_1: 3
+      emerald_2_lime_wool_1: 3
+      emerald_2_pink_wool_1: 3
+      emerald_2_gray_wool_1: 3
+      emerald_2_light_gray_wool_1: 3
+      emerald_2_cyan_wool_1: 3
+      emerald_2_purple_wool_1: 3
+      emerald_2_blue_wool_1: 3
+      emerald_2_brown_wool_1: 3
+      emerald_2_green_wool_1: 3
+      emerald_2_red_wool_1: 3
+      emerald_2_black_wool_1: 3
 
-      # Journeyman (11-15)
-      emerald_3_white_carpet_1: 4   # Emeralds -> White Carpet
-      emerald_3_orange_carpet_1: 4  # Emeralds -> Orange Carpet
-      emerald_3_magenta_carpet_1: 4 # Emeralds -> Magenta Carpet
-      emerald_3_light_blue_carpet_1: 4  # Emeralds -> Light Blue Carpet
-      emerald_3_yellow_carpet_1: 4  # Emeralds -> Yellow Carpet
-      emerald_3_lime_carpet_1: 4    # Emeralds -> Lime Carpet
-      emerald_3_pink_carpet_1: 4    # Emeralds -> Pink Carpet
-      emerald_3_gray_carpet_1: 4    # Emeralds -> Gray Carpet
-      emerald_3_light_gray_carpet_1: 4  # Emeralds -> Light Gray Carpet
-      emerald_3_cyan_carpet_1: 4    # Emeralds -> Cyan Carpet
-      emerald_3_purple_carpet_1: 4  # Emeralds -> Purple Carpet
-      emerald_3_blue_carpet_1: 4    # Emeralds -> Blue Carpet
-      emerald_3_brown_carpet_1: 4   # Emeralds -> Brown Carpet
-      emerald_3_green_carpet_1: 4   # Emeralds -> Green Carpet
-      emerald_3_red_carpet_1: 4     # Emeralds -> Red Carpet
-      emerald_3_black_carpet_1: 4   # Emeralds -> Black Carpet
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_3_white_carpet_1: 4
+      emerald_3_orange_carpet_1: 4
+      emerald_3_magenta_carpet_1: 4
+      emerald_3_light_blue_carpet_1: 4
+      emerald_3_yellow_carpet_1: 4
+      emerald_3_lime_carpet_1: 4
+      emerald_3_pink_carpet_1: 4
+      emerald_3_gray_carpet_1: 4
+      emerald_3_light_gray_carpet_1: 4
+      emerald_3_cyan_carpet_1: 4
+      emerald_3_purple_carpet_1: 4
+      emerald_3_blue_carpet_1: 4
+      emerald_3_brown_carpet_1: 4
+      emerald_3_green_carpet_1: 4
+      emerald_3_red_carpet_1: 4
+      emerald_3_black_carpet_1: 4
 
-      # Expert (16-20)
-      emerald_1_white_bed_1: 5     # Emeralds -> White Bed
-      emerald_1_orange_bed_1: 5    # Emeralds -> Orange Bed
-      emerald_1_magenta_bed_1: 5   # Emeralds -> Magenta Bed
-      emerald_1_light_blue_bed_1: 5  # Emeralds -> Light Blue Bed
-      emerald_1_yellow_bed_1: 5    # Emeralds -> Yellow Bed
-      emerald_1_lime_bed_1: 5      # Emeralds -> Lime Bed
-      emerald_1_pink_bed_1: 5      # Emeralds -> Pink Bed
-      emerald_1_gray_bed_1: 5      # Emeralds -> Gray Bed
-      emerald_1_light_gray_bed_1: 5  # Emeralds -> Light Gray Bed
-      emerald_1_cyan_bed_1: 5      # Emeralds -> Cyan Bed
-      emerald_1_purple_bed_1: 5    # Emeralds -> Purple Bed
-      emerald_1_blue_bed_1: 5      # Emeralds -> Blue Bed
-      emerald_1_brown_bed_1: 5     # Emeralds -> Brown Bed
-      emerald_1_green_bed_1: 5     # Emeralds -> Green Bed
-      emerald_1_red_bed_1: 5       # Emeralds -> Red Bed
-      emerald_1_black_bed_1: 5     # Emeralds -> Black Bed
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_1_white_bed_1: 5
+      emerald_1_orange_bed_1: 5
+      emerald_1_magenta_bed_1: 5
+      emerald_1_light_blue_bed_1: 5
+      emerald_1_yellow_bed_1: 5
+      emerald_1_lime_bed_1: 5
+      emerald_1_pink_bed_1: 5
+      emerald_1_gray_bed_1: 5
+      emerald_1_light_gray_bed_1: 5
+      emerald_1_cyan_bed_1: 5
+      emerald_1_purple_bed_1: 5
+      emerald_1_blue_bed_1: 5
+      emerald_1_brown_bed_1: 5
+      emerald_1_green_bed_1: 5
+      emerald_1_red_bed_1: 5
+      emerald_1_black_bed_1: 5
 
-      # Master (21-25)
-      emerald_2_white_banner_1: 3   # Emeralds -> White Banner
-      emerald_2_blue_banner_1: 3    # Emeralds -> Blue Banner
-      emerald_2_light_blue_banner_1: 3  # Emeralds -> Light Blue Banner
-      emerald_2_red_banner_1: 3     # Emeralds -> Red Banner
-      emerald_2_pink_banner_1: 3    # Emeralds -> Pink Banner
-      emerald_2_green_banner_1: 3   # Emeralds -> Green Banner
-      emerald_2_lime_banner_1: 3    # Emeralds -> Lime Banner
-      emerald_2_gray_banner_1: 3    # Emeralds -> Gray Banner
-      emerald_2_black_banner_1: 3   # Emeralds -> Black Banner
-      emerald_2_purple_banner_1: 3  # Emeralds -> Purple Banner
-      emerald_2_magenta_banner_1: 3 # Emeralds -> Magenta Banner
-      emerald_2_cyan_banner_1: 3    # Emeralds -> Cyan Banner
-      emerald_2_brown_banner_1: 3   # Emeralds -> Brown Banner
-      emerald_2_orange_banner_1: 3  # Emeralds -> Orange Banner
-      emerald_2_yellow_banner_1: 3  # Emeralds -> Yellow Banner
+      # 🟣 Master Level (Trades 21-25)
+      emerald_2_white_banner_1: 3
+      emerald_2_blue_banner_1: 3
+      emerald_2_light_blue_banner_1: 3
+      emerald_2_red_banner_1: 3
+      emerald_2_pink_banner_1: 3
+      emerald_2_green_banner_1: 3
+      emerald_2_lime_banner_1: 3
+      emerald_2_gray_banner_1: 3
+      emerald_2_black_banner_1: 3
+      emerald_2_purple_banner_1: 3
+      emerald_2_magenta_banner_1: 3
+      emerald_2_cyan_banner_1: 3
+      emerald_2_brown_banner_1: 3
+      emerald_2_orange_banner_1: 3
+      emerald_2_yellow_banner_1: 3
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # TOOLSMITH - Tool maker crafting implements and utensils
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     toolsmith:
-      # Novice (1-5)
-      coal_15_emerald_1: 1        # Coal -> Emeralds
-      iron_ingot_4_emerald_1: 1   # Iron Ingot -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      coal_15_emerald_1: 1
+      iron_ingot_4_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_1_stone_pickaxe_1: 2  # Emeralds -> Stone Pickaxe
-      emerald_1_stone_shovel_1: 2   # Emeralds -> Stone Shovel
-      emerald_3_stone_axe_1: 4      # Emeralds -> Stone Axe
-      emerald_1_stone_hoe_1: 2      # Emeralds -> Stone Hoe
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_1_stone_pickaxe_1: 2
+      emerald_1_stone_shovel_1: 2
+      emerald_3_stone_axe_1: 4
+      emerald_1_stone_hoe_1: 2
 
-      # Journeyman (11-15)
-      emerald_30_bell_1: 35       # Emeralds -> Bell
-      emerald_1_iron_shovel_1: 2   # Emeralds -> Iron Shovel
-      emerald_2_iron_pickaxe_1: 3  # Emeralds -> Iron Pickaxe
-      emerald_3_iron_axe_1: 4      # Emeralds -> Iron Axe
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_30_bell_1: 35
+      emerald_1_iron_shovel_1: 2
+      emerald_2_iron_pickaxe_1: 3
+      emerald_3_iron_axe_1: 4
 
-      # Expert (16-20)
-      emerald_4_diamond_shovel_1: 5  # Emeralds -> Diamond Shovel
-      emerald_3_diamond_pickaxe_1: 4  # Emeralds -> Diamond Pickaxe
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_4_diamond_shovel_1: 5
+      emerald_3_diamond_pickaxe_1: 4
 
-      # Master (21-25)
-      emerald_36_diamond_hoe_1: 40  # Emeralds -> Diamond Hoe
+      # 🟣 Master Level (Trades 21-25)
+      emerald_36_diamond_hoe_1: 40
 
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
+    # WEAPONSMITH - Warrior's smith forging weapons of war
+    # ════════════════════════════════════════════════════════════════════════════════════════════════════
     weaponsmith:
-      # Novice (1-5)
-      coal_15_emerald_1: 1        # Coal -> Emeralds
-      iron_ingot_4_emerald_1: 1   # Iron Ingot -> Emeralds
+      # 🟢 Novice Level (Trades 1-5)
+      coal_15_emerald_1: 1
+      iron_ingot_4_emerald_1: 1
 
-      # Apprentice (6-10)
-      emerald_3_iron_sword_1: 4   # Emeralds -> Iron Sword
-      emerald_1_iron_axe_1: 2     # Emeralds -> Iron Axe
+      # 🟡 Apprentice Level (Trades 6-10)
+      emerald_3_iron_sword_1: 4
+      emerald_1_iron_axe_1: 2
 
-      # Journeyman (11-15)
-      emerald_1_flint_and_steel_1: 2  # Emeralds -> Flint and Steel
-      emerald_5_diamond_sword_1: 6  # Emeralds -> Diamond Sword
-      emerald_2_diamond_axe_1: 3   # Emeralds -> Diamond Axe
+      # 🟠 Journeyman Level (Trades 11-15)
+      emerald_1_flint_and_steel_1: 2
+      emerald_5_diamond_sword_1: 6
+      emerald_2_diamond_axe_1: 3
 
-      # Expert (16-20)
-      emerald_2_diamond_sword_1: 3  # Emeralds -> Diamond Sword
+      # 🔴 Expert Level (Trades 16-20)
+      emerald_2_diamond_sword_1: 3
 
-      # Master (21-25)
-      emerald_13_netherite_sword_1: 15  # Emeralds -> Netherite Sword
+      # 🟣 Master Level (Trades 21-25)
+      emerald_13_netherite_sword_1: 15
 
-# Advanced Features Settings
-advanced_features:
-  # Dynamic Trade Detection Settings (V11 feature)
-  dynamic_trades:
-    # Enable dynamic trade detection for discovering new trades
-    enabled: true
+# ====================================================================================================
+# AI ASSISTANT CONFIGURATION
+# ====================================================================================================
+# Configure AI-powered features for enhanced villager trading
 
-    # Maximum age for dynamic trade data in days
-    max_data_age_days: 30
+ai_assistant:
+  # Master Control
+  enabled: true  # Enable AI assistant features
 
-    # Minimum trade usage count before considering for banning
-    min_usage_count: 5
+  # Groq AI Integration (Fallback AI responses)
+  groq:
+    enabled: true                    # Enable Groq API for AI responses
+    api_key: "your-groq-api-key-here"  # Get from https://console.groq.com/keys
+    model: "llama3-8b-8192"         # Available: llama3-8b-8192, llama3-70b-8192, mixtral-8x7b-32768, gemma2-9b-it
+    max_tokens: 500                 # Maximum response length
+    temperature: 0.3                # Response creativity (0.0=deterministic, 1.0=creative)
+    timeout_seconds: 10             # API request timeout
+    include_plugin_context: true    # Include plugin data in AI prompts
+    enable_function_analysis: true  # Enable AI function analysis
 
-    # Enable automatic cleanup of old dynamic trade data
-    auto_cleanup: true
+# ====================================================================================================
+# SYSTEM CONFIGURATION
+# ====================================================================================================
+# Advanced system settings and platform-specific optimizations
 
-    # Cleanup interval in hours
-    cleanup_interval_hours: 24
-
-    # Trade completion tracking settings
-    completion_tracking:
-      # Enable tracking of completed trades for analysis
-      enabled: true
-
-      # Maximum completion records to keep per villager
-      max_completions_per_villager: 100
-
-      # Time window for completion tracking in minutes
-      tracking_window_minutes: 60
-
-  # Villager Level Progression System (V12 feature)
-  level_progression:
-    # Enable villager level progression system
-    enabled: true
-
-    # XP requirements for each level (cumulative)
-    xp_requirements:
-      level_1: 0      # Novice
-      level_2: 100    # Apprentice
-      level_3: 250    # Journeyman
-      level_4: 500    # Expert
-      level_5: 1000   # Master
-
-    # XP rewards for completed trades by tier
-    xp_rewards:
-      tier_1: 5      # Novice trades
-      tier_2: 10     # Apprentice trades
-      tier_3: 15     # Journeyman trades
-      tier_4: 20     # Expert trades
-      tier_5: 25     # Master trades
-
-    # Trade availability settings
-    trade_availability:
-      # Hide trades that require higher levels than villager's current level
-      hide_unavailable_trades: true
-
-      # Show level requirements in trade tooltips (requires client mod)
-      show_level_requirements: false
-
-    # Level progression bonuses
-    bonuses:
-      # XP multiplier for trades (1.0 = normal, 2.0 = double XP)
-      xp_multiplier: 1.0
-
-      # Bonus XP for rare trades
-      rare_trade_bonus: 2
-
-      # Bonus XP for first completion of a trade type
-      first_completion_bonus: 5
-
-    # Level up effects
-    level_up:
-      # Play sound effect when villager levels up
-      sound_effect: true
-
-      # Show particles when villager levels up
-      particles: true
-
-      # Broadcast level up messages to nearby players
-      broadcast_nearby: false
-
-      # Broadcast radius for level up messages (blocks)
-      broadcast_radius: 32
-
-  # Price Dynamics System (V14 feature)
-  price_dynamics:
-    # Enable dynamic pricing system
-    enabled: true
-
-    # Reputation-based pricing (affects trade prices based on player reputation)
-    reputation_pricing: true
-
-    # Hero of the Village discount (50% off when player has Hero effect)
-    hero_discount: true
-
-    # Demand-based pricing (prices increase with trade popularity)
-    demand_pricing: true
-
-    # Demand tracking settings
-    demand_tracking:
-      # Time window for demand calculation in minutes
-      window_minutes: 60
-
-      # Low demand threshold (trades below this get discount)
-      low_threshold: 1
-
-      # High demand threshold (trades above this get markup)
-      high_threshold: 5
-
-      # Very high demand threshold (trades above this get large markup)
-      very_high_threshold: 10
-
-      # Price multipliers for different demand levels
-      multipliers:
-        low_demand: 0.9      # 10% discount
-        normal_demand: 1.0   # Normal price
-        high_demand: 1.15    # 15% markup
-        very_high_demand: 1.3  # 30% markup
-
-    # Reputation tier multipliers (affect pricing based on player reputation)
-    reputation_tiers:
-      heroic: 0.7    # 30% discount for heroic players
-      trusted: 0.8   # 20% discount for trusted players
-      friendly: 0.9  # 10% discount for friendly players
-      neutral: 1.0   # Normal price for neutral players
-      suspicious: 1.2  # 20% markup for suspicious players
-      hostile: 1.5    # 50% markup for hostile players
-
-    # Reputation score thresholds
-    reputation_thresholds:
-      heroic_min: 500
-      trusted_min: 200
-      friendly_min: 50
-      neutral_min: -50
-      suspicious_min: -200
-      hostile_max: -201  # Below this threshold
-
-  # Wandering Trader Management System (V15 feature)
-  wandering_traders:
-    # Enable wandering trader management features
-    enabled: true
-
-    # Enable special trade registry for wandering traders
-    enable_special_trades: true
-
-    # Enable llama companion tracking
-    track_llama_companions: true
-
-    # Maximum llamas that can be companions to a single trader
-    max_llamas_per_trader: 2
-
-    # Special trade settings
-    special_trades:
-      # Enable rare trades (higher rarity values)
-      enable_rare_trades: true
-
-      # Maximum special trades per wandering trader
-      max_special_trades_per_trader: 4
-
-      # Trade rarity distribution (weights for random selection)
-      rarity_weights:
-        common: 40      # 40% chance
-        uncommon: 30    # 30% chance
-        rare: 20        # 20% chance
-        epic: 8         # 8% chance
-        legendary: 2    # 2% chance
-
-    # Llama companion settings
-    llama_companions:
-      # Enable enhanced llama spawning
-      enhanced_spawning: true
-
-      # Llama decoration settings
-      allow_decorated_llamas: true
-
-      # Maximum distance for companion detection
-      companion_detection_range: 10
-
-    # Notification settings
-    notifications:
-      # Warning radius in blocks
-      warning_radius: 64
-
-      # Enable trader spawn announcements
-      spawn_announcements: false
-
-      # Announcement radius in blocks
-      announcement_radius: 32
-
-  # Trade Enhancement System (V16 feature)
-  trade_enhancements:
-    # Enable advanced trade enhancement features
-    enabled: true
-
-    # Prerequisites system - requirements that must be met before trades become available
-    prerequisites:
-      enabled: true
-
-    # Randomization system - dynamic trade availability and pricing
-    randomization:
-      enabled: true
-      availability_factor: 0.15  # 15% chance of random unavailability
-      price_factor: 0.20         # ±20% price variation
-      max_random_trades: 2       # Max additional random trades per villager
-
-    # Discovery mechanics - progressive reveals and hints
-    discovery:
-      enabled: true
-      hints_per_trade: 3         # Number of hints needed to fully discover a trade
-      reveal_chance: 0.25        # Chance to provide a hint on trade interaction
-      hint_cooldown_minutes: 30  # Minimum time between hints
-
-    # Trade chains - sequential unlocks where completing one trade unlocks another
-    chains:
-      enabled: true
-      max_depth: 5               # Maximum chain length
-      allow_circular: false      # Prevent circular dependencies
-
-    # World-based variations - biome, dimension, and location-specific trade modifiers
-    world_variations:
-      enabled: true
-
-      # Default biome modifiers (trade price multipliers)
-      biome_modifiers:
-        desert: 1.2              # Desert trades are more expensive
-        savanna: 0.9             # Savanna trades are cheaper
-        taiga: 1.1               # Taiga trades slightly more expensive
-        snowy_tundra: 1.3        # Cold biomes more expensive
-        mushroom_fields: 0.7     # Mushroom biomes cheaper
-
-      # Default dimension modifiers
-      dimension_modifiers:
-        normal: 1.0              # Overworld normal pricing
-        nether: 1.5              # Nether trades more expensive
-        the_end: 2.0             # End trades very expensive
-
-    # Progressive unlocking system - experience, achievements, and relationship-based unlocks
-    progressive_unlocking:
-      enabled: true
-
-      # Experience-based unlock criteria
-      experience_unlocks:
-        # Minimum experience levels required for certain trades
-        diamond_tools: 15        # Require level 15+ for diamond tool trades
-        enchanted_books: 20      # Require level 20+ for enchanted book trades
-        netherite_items: 30      # Require level 30+ for netherite trades
-
-      # Achievement-based unlock criteria
-      achievement_unlocks:
-        # Achievement names that unlock certain trade categories
-        - "minecraft:story/mine_diamond"  # Diamond mining achievement
-        - "minecraft:nether/find_fortress"  # Nether fortress exploration
-
-      # Reputation-based unlock criteria
-      reputation_unlocks:
-        # Minimum reputation scores required
-        rare_trades: 500         # High reputation for rare trades
-        special_offers: 1000     # Very high reputation for special offers
-
-# System Configuration
 system:
-  # Async operation timeout in seconds
-  async_timeout_seconds: 30
+  # Async Operations
+  async_timeout_seconds: 30         # Timeout for asynchronous operations
 
-  # Platform-specific optimizations
-  folia_optimizations: true
-  paper_optimizations: true
-  spigot_compatibility_mode: false
+  # Platform Optimizations
+  folia_optimizations: true          # Enable Folia-specific optimizations
+  paper_optimizations: true          # Enable Paper-specific optimizations
+  spigot_compatibility_mode: false  # Force Spigot compatibility mode
 
-  # Configuration management
-  config_backup_enabled: true
-  config_backup_interval_hours: 24
-  max_config_backups: 10
+  # Configuration Management
+  config_backup_enabled: true       # Enable automatic config backups
+  config_backup_interval_hours: 24  # Backup frequency
+  max_config_backups: 10            # Maximum backup files to keep
 
-# V11 Enterprise Features: Metrics & Monitoring
+# ====================================================================================================
+# BACKUP & MAINTENANCE
+# ====================================================================================================
+# Data backup and maintenance configuration
+
+backup:
+  # Price Configuration Backups
+  auto_backup_prices: true          # Backup custom prices on plugin disable
+  max_backup_files: 10              # Maximum number of backup files to keep
+
+# ====================================================================================================
+# METRICS & MONITORING (ENTERPRISE FEATURE)
+# ====================================================================================================
+# Advanced monitoring and metrics collection for enterprise deployments
+
 metrics:
-  # Enable HTTP endpoints for metrics and health checks
-  enabled: false
+  # HTTP Metrics Endpoint
+  enabled: false                    # Enable HTTP metrics server
 
-  # HTTP server configuration
-  host: "localhost"
-  port: 8080
+  # Server Configuration
+  host: "localhost"                 # Metrics server bind address
+  port: 8080                        # Metrics server port
 
-  # Prometheus integration (requires metrics.enabled: true)
+  # Prometheus Integration
   prometheus:
-    enabled: true
+    enabled: true                   # Enable Prometheus metrics format
 
-  # Health check configuration
+  # Health Check System
   health_check:
-    # Health check interval in seconds
-    interval_seconds: 30
+    interval_seconds: 30            # Health check frequency
+    detailed_logging: false         # Enable detailed health check logging
 
-    # Enable detailed health logging
-    detailed_logging: false
-
-# Villager Level Progression System (V12 feature)
-level_progression:
- # Enable villager level progression system
- enabled: true
-
- # XP requirements for each level (cumulative)
- xp_requirements:
-   level_1: 0      # Novice
-   level_2: 100    # Apprentice
-   level_3: 250    # Journeyman
-   level_4: 500    # Expert
-   level_5: 1000   # Master
-
- # XP rewards for completed trades by tier
- xp_rewards:
-   tier_1: 5      # Novice trades
-   tier_2: 10     # Apprentice trades
-   tier_3: 15     # Journeyman trades
-   tier_4: 20     # Expert trades
-   tier_5: 25     # Master trades
-
- # Trade availability settings
- trade_availability:
-   # Hide trades that require higher levels than villager's current level
-   hide_unavailable_trades: true
-
-   # Show level requirements in trade tooltips (requires client mod)
-   show_level_requirements: false
-
- # Level progression bonuses
- bonuses:
-   # XP multiplier for trades (1.0 = normal, 2.0 = double XP)
-   xp_multiplier: 1.0
-
-   # Bonus XP for rare trades
-   rare_trade_bonus: 2
-
-   # Bonus XP for first completion of a trade type
-   first_completion_bonus: 5
-
- # Level up effects
- level_up:
-   # Play sound effect when villager levels up
-   sound_effect: true
-
-   # Show particles when villager levels up
-   particles: true
-
-   # Broadcast level up messages to nearby players
-   broadcast_nearby: false
-
-   # Broadcast radius for level up messages (blocks)
-   broadcast_radius: 32
-
-# Price Dynamics System (V14 feature)
-price_dynamics:
- # Enable dynamic pricing system
- enabled: true
-
- # Reputation-based pricing (affects trade prices based on player reputation)
- reputation_pricing: true
-
- # Hero of the Village discount (50% off when player has Hero effect)
- hero_discount: true
-
- # Demand-based pricing (prices increase with trade popularity)
- demand_pricing: true
-
- # Demand tracking settings
- demand_tracking:
-   # Time window for demand calculation in minutes
-   window_minutes: 60
-
-   # Low demand threshold (trades below this get discount)
-   low_threshold: 1
-
-   # High demand threshold (trades above this get markup)
-   high_threshold: 5
-
-   # Very high demand threshold (trades above this get large markup)
-   very_high_threshold: 10
-
-   # Price multipliers for different demand levels
-   multipliers:
-     low_demand: 0.9      # 10% discount
-     normal_demand: 1.0   # Normal price
-     high_demand: 1.15    # 15% markup
-     very_high_demand: 1.3  # 30% markup
-
- # Reputation tier multipliers (affect pricing based on player reputation)
- reputation_tiers:
-   heroic: 0.7    # 30% discount for heroic players
-   trusted: 0.8   # 20% discount for trusted players
-   friendly: 0.9  # 10% discount for friendly players
-   neutral: 1.0   # Normal price for neutral players
-   suspicious: 1.2  # 20% markup for suspicious players
-   hostile: 1.5   # 50% markup for hostile players
-
- # Reputation score thresholds
- reputation_thresholds:
-   heroic_min: 500
-   trusted_min: 200
-   friendly_min: 50
-   neutral_min: -50
-   suspicious_min: -200
-   hostile_max: -201  # Below this threshold
-
-# Wandering Trader Management System (V15 feature)
-wandering_traders:
- # Enable wandering trader management features
- enabled: true
-
- # Enable special trade registry for wandering traders
- enable_special_trades: true
-
- # Enable llama companion tracking
- track_llama_companions: true
-
- # Maximum llamas that can be companions to a single trader
- max_llamas_per_trader: 2
-
- # Special trade settings
- special_trades:
-   # Enable rare trades (higher rarity values)
-   enable_rare_trades: true
-
-   # Maximum special trades per wandering trader
-   max_special_trades_per_trader: 4
-
-   # Trade rarity distribution (weights for random selection)
-   rarity_weights:
-     common: 40      # 40% chance
-     uncommon: 30    # 30% chance
-     rare: 20        # 20% chance
-     epic: 8         # 8% chance
-     legendary: 2    # 2% chance
-
- # Llama companion settings
- llama_companions:
-   # Enable enhanced llama spawning
-   enhanced_spawning: true
-
-   # Llama decoration settings
-   allow_decorated_llamas: true
-
-   # Maximum distance for companion detection
-   companion_detection_range: 10
-
- # Notification settings
- notifications:
-   # Warning radius in blocks
-   warning_radius: 64
-
-   # Enable trader spawn announcements
-   spawn_announcements: false
-
-   # Announcement radius in blocks
-   announcement_radius: 32
-
-# Trade Enhancement System (V16 feature)
-trade_enhancements:
- # Enable advanced trade enhancement features
- enabled: true
-
- # Prerequisites system - requirements that must be met before trades become available
- prerequisites:
-   enabled: true
-
- # Randomization system - dynamic trade availability and pricing
- randomization:
-   enabled: true
-   availability_factor: 0.15  # 15% chance of random unavailability
-   price_factor: 0.20         # ±20% price variation
-   max_random_trades: 2       # Max additional random trades per villager
-
- # Discovery mechanics - progressive reveals and hints
- discovery:
-   enabled: true
-   hints_per_trade: 3         # Number of hints needed to fully discover a trade
-   reveal_chance: 0.25        # Chance to provide a hint on trade interaction
-   hint_cooldown_minutes: 30  # Minimum time between hints
-
- # Trade chains - sequential unlocks where completing one trade unlocks another
- chains:
-   enabled: true
-   max_depth: 5               # Maximum chain length
-   allow_circular: false      # Prevent circular dependencies
-
- # World-based variations - biome, dimension, and location-specific trade modifiers
- world_variations:
-   enabled: true
-
-   # Default biome modifiers (trade price multipliers)
-   biome_modifiers:
-     desert: 1.2              # Desert trades are more expensive
-     savanna: 0.9             # Savanna trades are cheaper
-     taiga: 1.1               # Taiga trades slightly more expensive
-     snowy_tundra: 1.3        # Cold biomes more expensive
-     mushroom_fields: 0.7     # Mushroom biomes cheaper
-
-   # Default dimension modifiers
-   dimension_modifiers:
-     normal: 1.0              # Overworld normal pricing
-     nether: 1.5              # Nether trades more expensive
-     the_end: 2.0             # End trades very expensive
-
- # Progressive unlocking system - experience, achievements, and relationship-based unlocks
- progressive_unlocking:
-   enabled: true
-
-   # Experience-based unlock criteria
-   experience_unlocks:
-     # Minimum experience levels required for certain trades
-     diamond_tools: 15        # Require level 15+ for diamond tool trades
-     enchanted_books: 20      # Require level 20+ for enchanted book trades
-     netherite_items: 30      # Require level 30+ for netherite trades
-
-   # Achievement-based unlock criteria
-   achievement_unlocks:
-     # Achievement names that unlock certain trade categories
-     - "minecraft:story/mine_diamond"  # Diamond mining achievement
-     - "minecraft:nether/find_fortress"  # Nether fortress exploration
-
-   # Reputation-based unlock criteria
-   reputation_unlocks:
-     # Minimum reputation scores required
-     rare_trades: 500         # High reputation for rare trades
-     special_offers: 1000     # Very high reputation for special offers
+# ====================================================================================================
+# END OF CONFIGURATION
+# ====================================================================================================
+# For support and documentation: https://github.com/AlanTheDevv/Minecraft-Villager-Trade-Manager
+# Last updated: 2025-11-21
+# ====================================================================================================

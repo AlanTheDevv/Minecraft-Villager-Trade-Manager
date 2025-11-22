@@ -1,24 +1,18 @@
 package com.alan.VillagerTradeManager.database;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.alan.VillagerTradeManager.exception.DatabaseException;
-
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-
-
 public class SupabaseDatabaseProvider implements DatabaseProvider {
-
     private final SupabaseClient supabaseClient;
     private final String connectionString;
     private final ObjectMapper objectMapper;
     private boolean connected = false;
-
     public SupabaseDatabaseProvider(DatabaseConfig.SupabaseConfig config) {
         this.supabaseClient = new SupabaseClient(
             config.getUrl(),
@@ -29,38 +23,29 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
         this.connectionString = config.getUrl();
         this.objectMapper = new ObjectMapper();
     }
-
     @Override
     public DatabaseType getType() {
         return DatabaseType.SUPABASE;
     }
-
     @Override
     public CompletableFuture<Connection> getConnection() {
-        
-        
         return CompletableFuture.completedFuture(new SupabaseConnection(this));
     }
-
     @Override
     public boolean isConnected() {
         return connected;
     }
-
     @Override
     public void close() {
         supabaseClient.close();
         connected = false;
     }
-
     @Override
     public String getConnectionString() {
         return connectionString;
     }
-
     @Override
     public CompletableFuture<Boolean> testConnection() {
-        
         return supabaseClient.select("settings", null)
                 .thenApply(response -> {
                     boolean success = response.isSuccessful();
@@ -68,18 +53,14 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
                     return success;
                 })
                 .exceptionally(throwable -> {
-                    
                     connected = false;
                     return false;
                 });
     }
-
     @Override
     public DatabaseCapabilities getCapabilities() {
         return DatabaseCapabilities.supabase();
     }
-
-    
     public CompletableFuture<SupabaseResultSet> executeQuery(String table, Map<String, Object> filters) {
         return supabaseClient.select(table, filters)
                 .thenApply(response -> {
@@ -94,8 +75,6 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
                     }
                 });
     }
-
-    
     public CompletableFuture<Integer> executeInsert(String table, Map<String, Object> data) {
         return supabaseClient.insert(table, data)
                 .thenApply(response -> {
@@ -105,8 +84,6 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
                     return 1;
                 });
     }
-
-    
     public CompletableFuture<Integer> executeUpdate(String table, Map<String, Object> data, Map<String, Object> filters) {
         return supabaseClient.update(table, data, filters)
                 .thenApply(response -> {
@@ -121,8 +98,6 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
                     }
                 });
     }
-
-    
     public CompletableFuture<Integer> executeDelete(String table, Map<String, Object> filters) {
         return supabaseClient.delete(table, filters)
                 .thenApply(response -> {
@@ -132,37 +107,27 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
                     return 1;
                 });
     }
-
-    
     private static class SupabaseConnection implements Connection {
         private final SupabaseDatabaseProvider provider;
-
         public SupabaseConnection(SupabaseDatabaseProvider provider) {
             this.provider = provider;
         }
-
-        
         @Override
         public java.sql.Statement createStatement() {
             throw new UnsupportedOperationException("Supabase doesn't support JDBC Statement");
         }
-
         @Override
         public java.sql.PreparedStatement prepareStatement(String sql) {
             throw new UnsupportedOperationException("Supabase doesn't support JDBC PreparedStatement");
         }
-
         @Override
         public void close() {
             provider.close();
         }
-
         @Override
         public boolean isClosed() {
             return !provider.isConnected();
         }
-
-        
         @Override public boolean isValid(int timeout) { return provider.isConnected(); }
         @Override public void setAutoCommit(boolean autoCommit) {}
         @Override public boolean getAutoCommit() { return true; }
@@ -214,21 +179,16 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
         @Override public java.sql.Array createArrayOf(String typeName, Object[] elements) { return null; }
         @Override public java.sql.Struct createStruct(String typeName, Object[] attributes) { return null; }
     }
-
-    
     public static class SupabaseResultSet {
         private final JsonNode data;
         private int currentIndex = -1;
-
         public SupabaseResultSet(JsonNode data) {
             this.data = data;
         }
-
         public boolean next() {
             currentIndex++;
             return currentIndex < data.size();
         }
-
         public String getString(String columnLabel) {
             if (currentIndex >= 0 && currentIndex < data.size()) {
                 JsonNode row = data.get(currentIndex);
@@ -237,7 +197,6 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
             }
             return null;
         }
-
         public int getInt(String columnLabel) {
             if (currentIndex >= 0 && currentIndex < data.size()) {
                 JsonNode row = data.get(currentIndex);
@@ -246,7 +205,6 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
             }
             return 0;
         }
-
         public long getLong(String columnLabel) {
             if (currentIndex >= 0 && currentIndex < data.size()) {
                 JsonNode row = data.get(currentIndex);
@@ -255,10 +213,8 @@ public class SupabaseDatabaseProvider implements DatabaseProvider {
             }
             return 0L;
         }
-
         public int size() {
             return data.size();
         }
     }
 }
-

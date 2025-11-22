@@ -1,16 +1,11 @@
 package com.alan.VillagerTradeManager.database;
-
 import org.bukkit.configuration.ConfigurationSection;
-
-
 public class DatabaseConfig {
-
     private final DatabaseType type;
     private final SQLiteConfig sqliteConfig;
     private final SupabaseConfig supabaseConfig;
     private final PostgreSQLConfig postgresqlConfig;
     private final ConnectionPoolConfig connectionPoolConfig;
-
     public DatabaseConfig(ConfigurationSection config) throws DatabaseException {
         String typeString = config.getString("type", "sqlite").toLowerCase();
         try {
@@ -20,7 +15,6 @@ public class DatabaseConfig {
                 ". Supported types: sqlite, supabase, postgresql");
         }
         this.connectionPoolConfig = new ConnectionPoolConfig(config.getConfigurationSection("connection_pool"));
-
         switch (type) {
             case SQLITE:
                 this.sqliteConfig = new SQLiteConfig(config.getConfigurationSection("sqlite"));
@@ -41,33 +35,25 @@ public class DatabaseConfig {
                 throw new DatabaseException("Unsupported database type: " + type);
         }
     }
-
     public DatabaseType getType() {
         return type;
     }
-
     public SQLiteConfig getSqliteConfig() {
         return sqliteConfig;
     }
-
     public SupabaseConfig getSupabaseConfig() {
         return supabaseConfig;
     }
-
     public PostgreSQLConfig getPostgreSQLConfig() {
         return postgresqlConfig;
     }
-
     public ConnectionPoolConfig getConnectionPoolConfig() {
         return connectionPoolConfig;
     }
-
-    
     public void validate() throws DatabaseException {
         if (connectionPoolConfig != null) {
             connectionPoolConfig.validate();
         }
-
         switch (type) {
             case SQLITE:
                 if (sqliteConfig != null) {
@@ -95,19 +81,15 @@ public class DatabaseConfig {
                 this.file = config.getString("file", "plugins/VillagerTradeManager/villager_data.db");
             }
         }
-
         public String getFile() {
             return file;
         }
-
         public void validate() throws DatabaseException {
             if (file == null || file.trim().isEmpty()) {
                 throw new DatabaseException("SQLite database file path cannot be empty");
             }
         }
     }
-
-    
     public static class SupabaseConfig {
         private final String url;
         private final String apiKey;
@@ -122,23 +104,18 @@ public class DatabaseConfig {
             this.serviceKey = config.getString("serviceKey");
             this.schema = config.getString("schema", "public");
         }
-
         public String getUrl() {
             return url;
         }
-
         public String getApiKey() {
             return apiKey;
         }
-
         public String getServiceKey() {
             return serviceKey;
         }
-
         public String getSchema() {
             return schema;
         }
-
         public void validate() throws DatabaseException {
             if (url == null || url.trim().isEmpty()) {
                 throw new DatabaseException("Supabase URL is required");
@@ -157,51 +134,40 @@ public class DatabaseConfig {
             }
         }
     }
-
-    
     public static class PostgreSQLConfig {
         private final String host;
         private final int port;
         private final String database;
         private final String username;
         private final String password;
-
         public PostgreSQLConfig(ConfigurationSection config) throws DatabaseException {
             if (config == null) {
                 throw new DatabaseException("PostgreSQL configuration section is required when using postgresql database type");
             }
-
             this.host = config.getString("host");
             this.port = config.getInt("port", 5432);
             this.database = config.getString("database");
             this.username = config.getString("username");
             this.password = config.getString("password");
         }
-
         public String getHost() {
             return host;
         }
-
         public int getPort() {
             return port;
         }
-
         public String getDatabase() {
             return database;
         }
-
         public String getUsername() {
             return username;
         }
-
         public String getPassword() {
             return password;
         }
-
         public String getConnectionString() {
             return "jdbc:postgresql://" + host + ":" + port + "/" + database;
         }
-
         public void validate() throws DatabaseException {
             if (host == null || host.trim().isEmpty()) {
                 throw new DatabaseException("PostgreSQL host is required");
@@ -220,7 +186,6 @@ public class DatabaseConfig {
             }
         }
     }
-
     public static class ConnectionPoolConfig {
         private final int maximumPoolSize;
         private final int minimumIdle;
@@ -228,10 +193,8 @@ public class DatabaseConfig {
         private final long idleTimeout;
         private final long maxLifetime;
         private final String poolName;
-
         public ConnectionPoolConfig(ConfigurationSection config) {
             if (config == null) {
-                // Default values
                 this.maximumPoolSize = 10;
                 this.minimumIdle = 2;
                 this.connectionTimeout = 30000;
@@ -247,14 +210,12 @@ public class DatabaseConfig {
                 this.poolName = config.getString("pool_name", "VillagerTradeManagerPool");
             }
         }
-
         public int getMaximumPoolSize() { return maximumPoolSize; }
         public int getMinimumIdle() { return minimumIdle; }
         public long getConnectionTimeout() { return connectionTimeout; }
         public long getIdleTimeout() { return idleTimeout; }
         public long getMaxLifetime() { return maxLifetime; }
         public String getPoolName() { return poolName; }
-
         public void validate() throws DatabaseException {
             if (maximumPoolSize <= 0) {
                 throw new DatabaseException("Maximum pool size must be positive");
@@ -277,4 +238,3 @@ public class DatabaseConfig {
         }
     }
 }
-

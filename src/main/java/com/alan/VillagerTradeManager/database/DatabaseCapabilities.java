@@ -1,8 +1,5 @@
 package com.alan.VillagerTradeManager.database;
-
-
 public class DatabaseCapabilities {
-
     private final boolean supportsTransactions;
     private final boolean supportsRealTime;
     private final boolean supportsAdvancedQueries;
@@ -11,7 +8,6 @@ public class DatabaseCapabilities {
     private final int maxConnections;
     private final long expectedLatencyMs;
     private final boolean requiresNetwork;
-
     private DatabaseCapabilities(Builder builder) {
         this.supportsTransactions = builder.supportsTransactions;
         this.supportsRealTime = builder.supportsRealTime;
@@ -22,8 +18,6 @@ public class DatabaseCapabilities {
         this.expectedLatencyMs = builder.expectedLatencyMs;
         this.requiresNetwork = builder.requiresNetwork;
     }
-
-    
     public static DatabaseCapabilities sqlite() {
         return new Builder()
                 .supportsTransactions(true)
@@ -36,8 +30,6 @@ public class DatabaseCapabilities {
                 .requiresNetwork(false)
                 .build();
     }
-
-    
     public static DatabaseCapabilities supabase() {
         return new Builder()
                 .supportsTransactions(true)
@@ -50,8 +42,6 @@ public class DatabaseCapabilities {
                 .requiresNetwork(true)
                 .build();
     }
-
-    
     public static DatabaseCapabilities postgresql() {
         return new Builder()
                 .supportsTransactions(true)
@@ -64,8 +54,6 @@ public class DatabaseCapabilities {
                 .requiresNetwork(true)
                 .build();
     }
-
-    
     public boolean supportsTransactions() { return supportsTransactions; }
     public boolean supportsRealTime() { return supportsRealTime; }
     public boolean supportsAdvancedQueries() { return supportsAdvancedQueries; }
@@ -74,7 +62,6 @@ public class DatabaseCapabilities {
     public int getMaxConnections() { return maxConnections; }
     public long getExpectedLatencyMs() { return expectedLatencyMs; }
     public boolean requiresNetwork() { return requiresNetwork; }
-
     public static class Builder {
         private boolean supportsTransactions = false;
         private boolean supportsRealTime = false;
@@ -84,50 +71,40 @@ public class DatabaseCapabilities {
         private int maxConnections = 1;
         private long expectedLatencyMs = 1;
         private boolean requiresNetwork = false;
-
         public Builder supportsTransactions(boolean supports) {
             this.supportsTransactions = supports;
             return this;
         }
-
         public Builder supportsRealTime(boolean supports) {
             this.supportsRealTime = supports;
             return this;
         }
-
         public Builder supportsAdvancedQueries(boolean supports) {
             this.supportsAdvancedQueries = supports;
             return this;
         }
-
         public Builder supportsFullTextSearch(boolean supports) {
             this.supportsFullTextSearch = supports;
             return this;
         }
-
         public Builder supportsStoredProcedures(boolean supports) {
             this.supportsStoredProcedures = supports;
             return this;
         }
-
         public Builder maxConnections(int max) {
             this.maxConnections = max;
             return this;
         }
-
         public Builder expectedLatencyMs(long latency) {
             this.expectedLatencyMs = latency;
             return this;
         }
-
         public Builder requiresNetwork(boolean requires) {
             this.requiresNetwork = requires;
             return this;
         }
-
         public DatabaseCapabilities build() {
             return new DatabaseCapabilities(this);
         }
     }
 }
-
